@@ -2,15 +2,74 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db/connection";
 import { requireUser } from "@/lib/auth/require-user";
 import { getSkillGap, orderModulesByPrerequisite } from "@/lib/skill-assessment/rules";
+import { createProgramEnrollment, listProgramEnrollments } from "@/lib/programs/program-service";
 
-const fail = (message, status) => NextResponse.json({ success: false, message }, { status });
+const postJson = (body, options = {}) => NextResponse.json(body, {
+  ...options,
+  headers: { ...options.headers, "Cache-Control": "private, no-store" },
+});
+const fail = (message, status) => postJson({ success: false, message }, { status });
 
-export async function POST(request) {
+export async function GET(request) {
   const auth = await requireUser();
-  if (!auth.user) return NextResponse.json(auth.error, { status: auth.status });
+  if (!auth.user) return NextResponse.json(auth.error, { status: auth.status, headers: { "Cache-Control": "private, no-store" } });
+  if (auth.user.role !== "USER") return NextResponse.json(
+    { success: false, message: "Enrollment hanya tersedia untuk akun peserta." },
+    { status: 403, headers: { "Cache-Control": "private, no-store" } }
+  );
+
+  const type = new URL(request.url).searchParams.get("type");
+  if (type !== "PROGRAM") return NextResponse.json(
+    { success: false, message: "Jenis enrollment tidak didukung." },
+    { status: 400, headers: { "Cache-Control": "private, no-store" } }
+  );
+
+  try {
+    const data = await listProgramEnrollments(auth.user.userId);
+    return NextResponse.json(
+      { success: true, data },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
+  } catch (error) {
+    console.error("[enrollments.list-program] failed", error?.code || error?.name || "Error");
+    return NextResponse.json(
+      { success: false, message: "Enrollment belum dapat dimuat." },
+      { status: 500, headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+}
+
+async function handlePost(request) {
+  const auth = await requireUser();
+  if (!auth.user) return postJson(auth.error, { status: auth.status });
   if (auth.user.role !== "USER") return fail("Enrollment hanya tersedia untuk akun peserta.", 403);
   let body;
   try { body = await request.json(); } catch { return fail("Body request tidak valid.", 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Body request tidak valid.", 400);
+
+  if (body.type === "PROGRAM") {
+    const allowedKeys = new Set(["type", "programId", "paymentId"]);
+    if (Object.keys(body).some((key) => !allowedKeys.has(key))) {
+      return fail("Request Program berisi field yang tidak diizinkan.", 400);
+    }
+    if (!Number.isSafeInteger(body.programId) || body.programId < 1) {
+      return fail("Program tidak valid.", 400);
+    }
+    if (Object.hasOwn(body, "paymentId") && (!Number.isSafeInteger(body.paymentId) || body.paymentId < 1)) {
+      return fail("Referensi pembayaran tidak valid.", 400);
+    }
+
+    const result = await createProgramEnrollment({
+      userId: auth.user.userId,
+      programId: body.programId,
+      paymentId: body.paymentId,
+    });
+    return postJson(result.body, {
+      status: result.status,
+    });
+  }
+  if (Object.hasOwn(body, "type")) return fail("Jenis enrollment tidak didukung.", 400);
+
   const careerPathId = body?.careerPathId;
   if (!/^[1-9]\d*$/.test(String(careerPathId ?? ""))) return fail("Career Path tidak valid.", 400);
 
@@ -29,7 +88,7 @@ export async function POST(request) {
        WHERE e.user_id=? AND c.career_path_id=? AND e.status='ACTIVE' LIMIT 1`, [auth.user.userId, String(careerPathId)]);
     if (activePathEnrollments.length) {
       await conn.commit();
-      return NextResponse.json({ success: true, existing: true, data: { enrollmentId: String(activePathEnrollments[0].id), roadmapId: activePathEnrollments[0].roadmap_id ? String(activePathEnrollments[0].roadmap_id) : null, status: "ACTIVE" } });
+      return postJson({ success: true, existing: true, data: { enrollmentId: String(activePathEnrollments[0].id), roadmapId: activePathEnrollments[0].roadmap_id ? String(activePathEnrollments[0].roadmap_id) : null, status: "ACTIVE" } });
     }
 
     const [skillRows] = await conn.execute("SELECT skill_id,target_level,weight FROM path_skills WHERE career_path_id=? ORDER BY skill_id", [String(careerPathId)]);
@@ -47,7 +106,7 @@ export async function POST(request) {
       if (existing[0].status !== "ACTIVE") { await conn.rollback(); return fail("Enrollment untuk kelas ini pernah diarsipkan dan tidak dapat dibuat ulang otomatis.", 409); }
       const [roadmaps] = await conn.execute("SELECT id FROM roadmaps WHERE enrollment_id=? AND status='ACTIVE'", [String(existing[0].id)]);
       await conn.commit();
-      return NextResponse.json({ success: true, existing: true, data: { enrollmentId: String(existing[0].id), roadmapId: roadmaps[0] ? String(roadmaps[0].id) : null, status: existing[0].status } });
+      return postJson({ success: true, existing: true, data: { enrollmentId: String(existing[0].id), roadmapId: roadmaps[0] ? String(roadmaps[0].id) : null, status: existing[0].status } });
     }
     const [activeEnrollments] = await conn.execute("SELECT id FROM enrollments WHERE user_id=? AND status='ACTIVE' FOR UPDATE", [auth.user.userId]);
     if (activeEnrollments.length) { await conn.rollback(); return fail("Anda sudah memiliki enrollment aktif. Selesaikan atau arsipkan sebelum memilih path lain.", 409); }
@@ -92,11 +151,20 @@ export async function POST(request) {
       await conn.execute("INSERT INTO module_progress (enrollment_id,class_id,module_id,status,is_mastered) VALUES (?,?,?, ?,?)", [enrollment.insertId, classId, String(module.id), available ? "AVAILABLE" : "LOCKED", mastered ? 1 : 0]);
     }
     await conn.commit();
-    return NextResponse.json({ success: true, existing: false, data: { enrollmentId: String(enrollment.insertId), roadmapId: String(roadmap.insertId), status: "ACTIVE", moduleCount: ordered.length } }, { status: 201 });
+    return postJson({ success: true, existing: false, data: { enrollmentId: String(enrollment.insertId), roadmapId: String(roadmap.insertId), status: "ACTIVE", moduleCount: ordered.length } }, { status: 201 });
   } catch (error) {
     await conn.rollback().catch(() => {});
     if (error.code === "ER_DUP_ENTRY") return fail("Enrollment atau roadmap sudah tersedia untuk peserta ini.", 409);
     console.error("Failed to create enrollment and roadmap:", error);
     return fail("Gagal membuat enrollment. Silakan coba kembali.", 500);
   } finally { conn.release(); }
+}
+
+export async function POST(request) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("[enrollments.create] failed", error?.code || error?.name || "Error");
+    return postJson({ success: false, message: "Enrollment gagal diproses. Silakan coba kembali." }, { status: 500 });
+  }
 }

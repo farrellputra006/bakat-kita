@@ -1,5 +1,7 @@
 ﻿# Usulan Kurikulum â€” Web Developer (Frontend)
 
+> **Status: HISTORICAL / EDITORIAL PROPOSAL.** Outline 16 modul ini bukan baseline aktif, konten siap terbit, atau keputusan final. Target lama 48 modul telah digantikan oleh `DECISION_LOG.md` K-02; pilot aktif terbatas pada Program 01 sesuai K-03. Isi outline dipertahankan sebagai rekam historis.
+
 **Baseline pasti:** Career Path ID 1, target 16 modul. Usulan ini belum menjadi konten aktif/keputusan final. Estimasi durasi adalah waktu belajar aktif.
 
 Skill aktual: **S1 HTML & CSS**, **S2 JavaScript**, **S3 Framework React**, **S4 REST API & database dasar**, **S5 Git & GitHub**, **S6 Deployment**.

@@ -1,5 +1,7 @@
 # Curriculum Database Impact Analysis
 
+> **Status: HISTORICAL READ-ONLY ANALYSIS.** Rekomendasi pada dokumen ini menilai baseline Phase 2 lama, termasuk 16 modul/path; keputusan aktif ada di `DECISION_LOG.md` K-01–K-42 dan `DATABASE_DESIGN_PROPOSAL.md`. K-41/K-42 adalah keputusan desain terbaru; temuan schema adalah snapshot audit, bukan rancangan database terbaru atau bukti implementasi keputusan tersebut.
+
 Read-only audit terhadap MySQL `bakatkita_dev`, migrations 0001–0008, schema contract, seeds dan API. Tidak ada migration yang dibuat/dijalankan.
 
 | Kebutuhan | Struktur saat ini | Kecukupan | Rekomendasi |

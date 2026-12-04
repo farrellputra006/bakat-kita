@@ -1,6 +1,8 @@
 ﻿# Phase 2.3 PRD Alignment Matrix
 
-**Status:** proposed edits for owner review. PRD.md tidak diubah. APPROVED merujuk keputusan Phase 2.3 sebelumnya; perubahan wording/rekomendasi baru tetap PROPOSED/PENDING_APPROVAL.
+**Status:** arsip alignment Phase 2.3; bukan kontrak aktif. PRD.md tidak diubah. APPROVED di tabel berarti keputusan Phase 2.3 pada saat itu, bukan implementasi. Untuk keputusan aktif gunakan `DECISION_LOG.md` K-01–K-42 dan proposal database/API terbaru. K-02 menggantikan target 16/48 Modules dengan target 50 Modules; K-40 menggantikan usulan 12 Milestone dengan Final Project per Program; K-41/K-42 menetapkan publication gate dan representasi attempt target setelah arsip ini dibuat. Nilai 70/100 dan konfigurasi rubric milestone lama bukan aturan aktif. Dokumen ini dipertahankan sebagai jejak historis; status usulan Phase 2.3 tidak boleh dipakai sebagai persetujuan/pekerjaan Stage 15.
+
+**Status terhadap keputusan terbaru:** Matriks ini dipertahankan sebagai proposal historis Phase 2.3, bukan arahan PRD aktif. Butir yang menjadikan 16 modul per Career Path, 48 mapping, atau jumlah tersebut sebagai acceptance criteria telah digantikan oleh K-02. Keputusan aktif ada di `DECISION_LOG.md` K-01–K-42; PRD belum diubah oleh catatan ini. K-41/K-42 belum diterapkan di dokumen historis ini. Jangan gunakan rekomendasi lama sebagai dasar implementasi tanpa rekonsiliasi dan approval baru.
 
 | Requirement | Kondisi PRD sekarang | Keputusan Phase 2.3 | Proposed PRD change | Acceptance criteria terdampak |
 |---|---|---|---|---|

@@ -1,5 +1,7 @@
 ﻿# Usulan Kurikulum â€” Data Analyst
 
+> **Status: HISTORICAL / EDITORIAL PROPOSAL.** Outline 16 modul ini bukan baseline aktif, konten siap terbit, atau keputusan final. Target lama 48 modul telah digantikan oleh `DECISION_LOG.md` K-02; pilot aktif terbatas pada Program 01 sesuai K-03. Isi outline dipertahankan sebagai rekam historis.
+
 **Baseline pasti:** Career Path ID 3, 16 modul target, skill hanya dari mapping aktual. Semua silabus di bawah adalah rekomendasi editorial untuk ditinjau pemilik/mentor; durasi, prerequisite, evaluasi, project dan completion criteria belum disahkan. Durasi merupakan estimasi waktu belajar aktif. Module code hanya kode dokumen.
 
 Skill aktual: **S12 Spreadsheet**, **S13 SQL**, **S14 Statistik dasar**, **S15 Visualisasi data**, **S16 Data cleaning & storytelling**.

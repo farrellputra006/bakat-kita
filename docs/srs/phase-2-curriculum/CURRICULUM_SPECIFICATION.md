@@ -1,6 +1,6 @@
 # Spesifikasi Kurikulum Demo BakatKita
 
-**Status:** rancangan Phase 2.3 untuk ditinjau; bukan konten siap terbit. PRD v0.2.2-draft belum disetujui. Label APPROVED berarti diputuskan pemilik dalam arahan Phase 2.3; PENDING_APPROVAL memerlukan pengesahan; NEEDS_VERIFICATION berarti sumber belum cukup.
+**Status:** rancangan historis Phase 2.3 untuk ditinjau; bukan konten siap terbit atau keputusan aktif. Baseline 48 modul telah digantikan oleh `DECISION_LOG.md` K-02; pilot aktif terbatas pada Program 01 sesuai K-03. PRD v0.2.2-draft belum disetujui. Label APPROVED berarti diputuskan pemilik dalam arahan Phase 2.3; PENDING_APPROVAL memerlukan pengesahan; NEEDS_VERIFICATION berarti sumber belum cukup.
 
 ## 1. Tujuan dan cakupan
 

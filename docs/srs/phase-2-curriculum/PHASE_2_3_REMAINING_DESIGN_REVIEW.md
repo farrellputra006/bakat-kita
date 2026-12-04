@@ -1,6 +1,6 @@
 ﻿# Phase 2.3 Remaining Design Review
 
-**Status:** read-only analysis. Keputusan baru berstatus PROPOSED/PENDING_APPROVAL. Keputusan APPROVED sebelumnya dipertahankan. Tidak ada source, PRD, schema, migration, seed, atau data yang diubah.
+> **Status:** historical Phase 2.3 read-only analysis. Keputusan baru dalam dokumen ini berstatus PROPOSED/PENDING_APPROVAL, bukan keputusan aktif. Untuk keputusan aktif gunakan `DECISION_LOG.md` K-01–K-42 dan proposal database/API terbaru. K-41/K-42 disetujui setelah review ini; keputusan APPROVED pada saat review itu hanya konteks historis. Tidak ada source, PRD, schema, migration, seed, atau data yang diubah.
 
 ## 1. Ringkasan
 

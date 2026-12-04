@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 
 export default function StartLearningDemo({ path }) {
   const router = useRouter();
@@ -21,5 +21,5 @@ export default function StartLearningDemo({ path }) {
     finally { setLoading(false); }
   }
 
-  return <div className="mt-8"><div className="flex flex-wrap gap-3"><Link href={`/skill-assessment?path=${encodeURIComponent(path.slug)}`} className="bk-button-secondary">Buka Skill Assessment</Link><button type="button" onClick={enroll} disabled={loading} className="bk-button-primary">{loading ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}{loading ? "Menyiapkan enrollment…" : "Mulai perjalanan belajar"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></button></div><p className="mt-3 max-w-xl text-xs leading-5 text-muted">Enrollment dan roadmap hanya dibuat setelah assessment seluruh skill selesai serta kelas tersedia.</p>{error && <p role="alert" className="mt-2 text-sm text-rose-700">{error}</p>}</div>;
+  return <div className="mt-8"><div className="flex flex-wrap gap-3"><Link href={`/skill-assessment?path=${encodeURIComponent(path.slug)}`} className="bk-button-secondary">Buka Skill Assessment</Link><button type="button" onClick={enroll} disabled={loading} className="bk-button-primary">{loading ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}{loading ? "Menyiapkan enrollment…" : "Mulai perjalanan belajar"}</button></div><p className="mt-3 max-w-xl text-xs leading-5 text-muted">Enrollment dan roadmap hanya dibuat setelah assessment seluruh skill selesai serta kelas tersedia.</p>{error && <p role="alert" className="mt-2 text-sm text-rose-700">{error}</p>}</div>;
 }

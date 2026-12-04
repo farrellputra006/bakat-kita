@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import { getActiveUserByEmail } from "@/lib/auth/user";
+import { verifyLoginCredentials } from "@/lib/auth/login";
 import { createSession } from "@/lib/auth/session";
 import { loginSchema } from "@/lib/validations/auth";
 
@@ -47,8 +46,8 @@ export async function POST(request) {
   }
 
   try {
-    const user = await getActiveUserByEmail(demoEmail);
-    if (!user?.password_hash || !(await bcrypt.compare(demoPassword, user.password_hash))) {
+    const user = await verifyLoginCredentials(demoEmail, demoPassword);
+    if (!user) {
       return NextResponse.json(
         { success: false, message: "Akun demo aktif belum tersedia atau kredensialnya tidak cocok." },
         { status: 503 }
@@ -58,7 +57,7 @@ export async function POST(request) {
     await createSession(user);
     return NextResponse.json({ success: true, message: "Login demo berhasil." });
   } catch (error) {
-    console.error("Demo login failed:", error.message);
+    console.error("Demo login failed:", error.code || "UNKNOWN_ERROR");
     return NextResponse.json(
       { success: false, message: "Login demo gagal diproses." },
       { status: 500 }

@@ -4,8 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  ArrowLeft,
-  ArrowRight,
   BriefcaseBusiness,
   CheckCircle2,
   CircleHelp,
@@ -84,9 +82,11 @@ async function apiRequest(url, options = {}) {
   }
 
   if (!response.ok || payload.success === false) {
-    throw new Error(
+    const error = new Error(
       payload.message || "Terjadi kesalahan saat menghubungi server."
     );
+    error.status = response.status;
+    throw error;
   }
 
   return payload;
@@ -102,7 +102,7 @@ function formatPercent(value) {
   const number = Number(value);
 
   if (!Number.isFinite(number)) {
-    return "â€”";
+    return "Belum tersedia";
   }
 
   return `${number.toFixed(2)}%`;
@@ -288,7 +288,11 @@ export default function CareerDiscoveryPage() {
         setNotice("Asesmen dimulai. Pilih jawaban yang paling sesuai.");
       }
     } catch (err) {
-      setError(getErrorMessage(err));
+      if (err.status === 401) {
+        router.push("/login?next=%2Fcareer-discovery");
+      } else {
+        setError(getErrorMessage(err));
+      }
     } finally {
       setStarting(false);
     }
@@ -380,7 +384,7 @@ export default function CareerDiscoveryPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#f6f8f7] px-6">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[var(--background)] px-6">
         <div className="text-center">
           <LoaderCircle className="mx-auto mb-4 h-9 w-9 animate-spin text-brand" />
           <p className="font-medium text-slate-700">
@@ -395,10 +399,10 @@ export default function CareerDiscoveryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f6f8f7] text-ink">
+    <main className="bk-page bg-[var(--background)] text-ink">
       <section className="relative overflow-hidden border-b border-slate-200 bg-white">
-        <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full bg-[#eaf2ee] blur-3xl" />
-        <div className="pointer-events-none absolute -left-24 bottom-0 h-56 w-56 rounded-full bg-[#eaf2ee] blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full bg-blue-50 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 bottom-0 h-56 w-56 rounded-full bg-indigo-50 blur-3xl" />
 
         <div className="relative mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
           <div className="mb-5 flex items-center gap-2 text-sm text-slate-500">
@@ -408,14 +412,12 @@ export default function CareerDiscoveryPage() {
             <span className="font-medium text-slate-700">
               Career Discovery
             </span>
-            <Link href="/dashboard" className="ml-auto font-semibold text-brand hover:underline">
-              Dashboard peserta
-            </Link>
+            <span className="ml-auto hidden font-medium text-muted sm:inline">Assessment minat karier</span>
           </div>
 
           <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
             <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#dce7e2] bg-[#eaf2ee] px-3 py-1.5 text-xs font-semibold text-brand">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#e2e8f0] bg-[#eff6ff] px-3 py-1.5 text-xs font-semibold text-brand">
                 <Sparkles className="h-3.5 w-3.5" />
                 Kenali potensi dirimu
               </div>
@@ -447,7 +449,7 @@ export default function CareerDiscoveryPage() {
               </div>
             </div>
 
-            <div className="hidden h-44 w-44 items-center justify-center rounded-[2rem] border border-[#dce7e2] bg-[#eaf2ee] md:flex">
+            <div className="hidden h-44 w-44 items-center justify-center rounded-[2rem] border border-[#e2e8f0] bg-[#eff6ff] md:flex">
               <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-white shadow-lg shadow-[#1d4137]/10">
                 <Compass className="h-16 w-16 text-brand" strokeWidth={1.5} />
               </div>
@@ -480,7 +482,7 @@ export default function CareerDiscoveryPage() {
 
           {!attempt && !result && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eaf2ee] text-brand">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eff6ff] text-brand">
                 <Compass className="h-6 w-6" />
               </div>
 
@@ -498,11 +500,11 @@ export default function CareerDiscoveryPage() {
                 {[
                   ["36", "Pertanyaan"],
                   ["6", "Dimensi minat"],
-                  ["1â€“5", "Skala jawaban"],
+                  ["1 sampai 5", "Skala jawaban"],
                 ].map(([value, label]) => (
                   <div
                     key={label}
-                    className="rounded-xl bg-[#f6f8f7] p-4"
+                    className="rounded-xl bg-[#f8fafc] p-4"
                   >
                     <p className="text-xl font-bold text-slate-900">
                       {value}
@@ -526,7 +528,6 @@ export default function CareerDiscoveryPage() {
                 ) : (
                   <>
                     Mulai / lanjutkan Career Discovery
-                    <ArrowRight className="h-5 w-5" />
                   </>
                 )}
               </button>
@@ -593,8 +594,8 @@ export default function CareerDiscoveryPage() {
                         aria-pressed={selected}
                         className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition disabled:cursor-wait disabled:opacity-70 ${
                           selected
-                            ? "border-[#176b5b] bg-[#eaf2ee] ring-2 ring-[#176b5b]/10"
-                            : "border-slate-200 hover:border-[#9abbb0] hover:bg-[#f6f8f7]"
+                            ? "border-[#2563eb] bg-[#eff6ff] ring-2 ring-[#2563eb]/10"
+                            : "border-slate-200 hover:border-[#93c5fd] hover:bg-[#f8fafc]"
                         }`}
                       >
                         <span
@@ -624,9 +625,8 @@ export default function CareerDiscoveryPage() {
                     type="button"
                     onClick={() => goToQuestion(currentIndex - 1)}
                     disabled={currentIndex === 0 || saving || completing}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-[#f6f8f7] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    <ArrowLeft className="h-4 w-4" />
                     Sebelumnya
                   </button>
 
@@ -650,7 +650,6 @@ export default function CareerDiscoveryPage() {
                         className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Pertanyaan berikutnya
-                        <ArrowRight className="h-4 w-4" />
                       </button>
                     ) : (
                       <button
@@ -700,7 +699,7 @@ export default function CareerDiscoveryPage() {
               <div className="mt-8">
                 <h3 className="font-bold">Skor RIASEC kamu</h3>
                 <p className="mt-1 text-sm text-slate-500">
-                  Skor setiap dimensi memiliki rentang 6â€“30.
+                  Skor setiap dimensi memiliki rentang 6 sampai 30.
                 </p>
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -718,7 +717,7 @@ export default function CareerDiscoveryPage() {
                             {info.name}
                           </span>
                           <span className="text-sm font-bold">
-                            {Number.isFinite(score) ? score : "â€”"}/30
+                            {Number.isFinite(score) ? `${score}/30` : "Belum tersedia"}
                           </span>
                         </div>
 
@@ -759,7 +758,7 @@ export default function CareerDiscoveryPage() {
                         key={`${recommendation.careerPathId}-${recommendation.profileVersion}`}
                         className="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center"
                       >
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf2ee] font-bold text-brand">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eff6ff] font-bold text-brand">
                           #{recommendation.rank ?? index + 1}
                         </div>
 
@@ -778,7 +777,7 @@ export default function CareerDiscoveryPage() {
                           </h4>
                           <p className="mt-1 text-sm text-slate-500">
                             Profil versi{" "}
-                            {recommendation.profileVersion ?? "â€”"}
+                            {recommendation.profileVersion ?? "Belum tersedia"}
                           </p>
                         </div>
 
@@ -808,7 +807,7 @@ export default function CareerDiscoveryPage() {
               <button
                 type="button"
                 onClick={resetView}
-                className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 font-semibold text-slate-700 hover:bg-[#f6f8f7]"
+                className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 font-semibold text-slate-700 hover:bg-[#f8fafc]"
               >
                 <RefreshCw className="h-4 w-4" />
                 Kembali ke halaman awal
@@ -911,7 +910,7 @@ export default function CareerDiscoveryPage() {
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>BakatKita Â· Career Discovery</p>
+          <p>BakatKita | Career Discovery</p>
           <div className="flex items-center justify-between gap-4">
             <p>Kenali minatmu, eksplorasi pilihan kariermu.</p>
             {process.env.NODE_ENV === "development" && (

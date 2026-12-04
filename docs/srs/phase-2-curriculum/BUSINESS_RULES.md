@@ -1,5 +1,7 @@
 # Aturan Bisnis Kurikulum dan Belajar
 
+**Status terhadap keputusan terbaru:** Dokumen ini dipertahankan sebagai proposal historis Phase 2.3, bukan kontrak aktif. Baseline 16 modul per Career Path, 48 module assignments, dan rancangan 12 Milestone di bawah telah digantikan oleh `DECISION_LOG.md` K-01–K-42. K-41 kini menetapkan publication gate completion criteria; gunakan Decision Log dan `DATABASE_DESIGN_PROPOSAL.md` / `API_DESIGN_PROPOSAL.md` untuk rancangan aktif. Target 50 modul adalah baseline perencanaan saja, bukan constraint atau jumlah minimum publication. Catatan ini hanya memperjelas status dokumen dan tidak mengubah PRD.
+
 **Status:** kontrak Phase 2.3 untuk review; bukan perubahan PRD atau kode.
 **Status PRD:** v0.2.2-draft belum disetujui. `APPROVED` menandai keputusan pemilik dalam prompt Phase 2.3; tidak berarti telah disahkan ke PRD.
 

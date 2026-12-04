@@ -1,6 +1,6 @@
 # Phase 2.3 Documentation Correction and Implementation Readiness
 
-**Status:** dokumentasi dikoreksi; migration dan seed belum siap dieksekusi. Laporan ini tidak mengubah PRD, source aplikasi, schema, database, migration, atau seed.
+> **Status:** laporan historis koreksi dokumentasi Phase 2.3; bukan keputusan aktif atau izin implementasi. Keputusan aktif ada di `DECISION_LOG.md` K-01–K-42; K-41/K-42 ditambahkan setelah koreksi ini dan tidak mengubah catatan historis di bawah. Laporan ini tidak mengubah PRD, source aplikasi, schema, database, migration, atau seed.
 
 ## 1. Cakupan
 

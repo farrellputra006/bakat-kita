@@ -1,5 +1,7 @@
 # Skill-to-Module Mapping
 
+> **Status: HISTORICAL / EDITORIAL MAPPING.** Kode modul dan mapping berikut milik rancangan 48 modul Phase 2; bukan mapping kurikulum aktif atau data database. Target 16 modul/path telah digantikan oleh K-02, dan pilot aktif mengikuti K-03. Isi dipertahankan sebagai rekam editorial.
+
 Mapping menghubungkan **ID skill aktual DB** dengan kode modul editorial. Module codes bukan IDs database.
 
 | Path (ID) | Skill ID / nama aktual | Modul yang mencakup |

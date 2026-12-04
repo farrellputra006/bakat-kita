@@ -1,17 +1,17 @@
 ﻿import Link from "next/link";
-import { ArrowLeft, Compass } from "lucide-react";
+import Image from "next/image";
+import { Compass } from "lucide-react";
 
-export default function DevelopmentPage({ title, description, backHref = "/dashboard", backLabel = "Dashboard peserta" }) {
+export default function DevelopmentPage({ title, description, backHref = "/dashboard", backLabel = "Dashboard peserta", publicBrand = false }) {
   return (
     <main className="bk-page px-5 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--bk-border)] pb-5">
           <Link href="/" aria-label="BakatKita, halaman utama" className="inline-flex items-center gap-3 text-ink">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-lg font-bold text-white">B</span>
-            <span className="text-lg font-bold tracking-tight">BakatKita</span>
+            {publicBrand ? <Image src="/images/branding/bakatkita-logo-transparent.png" alt="BakatKita — Platform Belajar dan Pengembangan Karier" width={250} height={67} className="h-12 w-auto object-contain" /> : <><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-lg font-bold text-white">B</span><span className="text-lg font-bold tracking-tight">BakatKita</span></>}
           </Link>
-          <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {backLabel}
+          <Link href={backHref} className="inline-flex items-center text-sm font-semibold text-brand hover:underline">
+            {backLabel}
           </Link>
         </header>
         <section className="bk-surface mt-10 overflow-hidden p-6 sm:p-10">

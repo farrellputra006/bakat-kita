@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { query } from "@/lib/db/query";
 import { requireUser } from "@/lib/auth/require-user";
+import { buildLoginRedirect } from "@/lib/auth/login-redirect";
 import SkillAssessmentPreview from "@/components/skill-assessment/skill-assessment-preview";
 
 export const instant = false;
@@ -9,7 +10,7 @@ export const instant = false;
 export default async function SkillAssessmentPage({ searchParams }) {
   await connection();
   const auth = await requireUser();
-  if (!auth.user) redirect("/login?next=%2Fskill-assessment");
+  if (!auth.user) redirect(buildLoginRedirect("/skill-assessment", await searchParams));
   if (auth.user.role !== "USER") {
     return <main className="bk-page"><div className="bk-container py-12"><section className="bk-surface p-8"><h1 className="text-2xl font-bold text-ink">Halaman peserta</h1><p className="mt-3 text-body">Skill Assessment hanya tersedia untuk akun peserta.</p></section></div></main>;
   }

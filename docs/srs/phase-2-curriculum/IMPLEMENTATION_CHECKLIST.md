@@ -1,5 +1,7 @@
 # Implementation Checklist — Phase 2.3 Curriculum
 
+**Status terhadap keputusan terbaru:** Checklist ini adalah artefak historis Phase 2.3 dan bukan checklist implementasi aktif. Target 16 modul per Career Path, pemetaan 48 modul, 12 Milestone, serta fase/gate yang bergantung pada rancangan tersebut telah digantikan oleh `DECISION_LOG.md` K-01–K-42, termasuk baseline K-02 (50 Modules), Final Project per Program (K-40), publication gate (K-41), dan representasi attempt target (K-42). Status DONE/BLOCKED di bawah hanya merekam kondisi checklist Phase 2.3 saat dibuat, bukan implementasi aktual atau status fitur terkini. Jangan menjalankan atau menandai langkahnya berdasarkan dokumen ini; checklist implementasi aktif memerlukan review tersendiri. Catatan ini tidak memberi izin implementasi.
+
 **Status awal:** dokumentasi Phase 2.3 disiapkan untuk review. Tidak ada aplikasi, schema, seed atau data yang diimplementasikan pada pembuatan checklist ini.
 
 Status yang diizinkan: DONE hanya untuk langkah yang telah dijalankan dan punya bukti; IN_PROGRESS untuk pekerjaan yang benar sedang berlangsung; BLOCKED hanya bila dependency mencegah langkah; NOT_STARTED untuk langkah belum dimulai. Semua pekerjaan implementasi di bawah tetap NOT_STARTED sampai approval dokumentasi dan pekerjaan aktual dimulai.

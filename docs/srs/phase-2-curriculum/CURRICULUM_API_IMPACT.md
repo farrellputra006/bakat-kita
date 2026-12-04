@@ -1,5 +1,7 @@
 # Curriculum API Impact Analysis
 
+> **Status: HISTORICAL READ-ONLY ANALYSIS.** Rekomendasi pada dokumen ini menilai baseline Phase 2 lama, termasuk 16 modul/path; keputusan aktif ada di `DECISION_LOG.md` K-01–K-42 dan `API_DESIGN_PROPOSAL.md`. K-41/K-42 adalah keputusan desain terbaru; endpoint yang tercatat sebagai aktual tetap snapshot audit, bukan spesifikasi API terbaru atau bukti implementasi keputusan tersebut.
+
 Analisis statis terhadap endpoint aktual; tidak ada API write request dilakukan.
 
 | API | Perilaku sekarang | Dampak target 16 modul/path | Perubahan yang perlu dirancang |

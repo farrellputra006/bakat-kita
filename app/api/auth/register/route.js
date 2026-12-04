@@ -43,37 +43,17 @@ export async function POST(request) {
     );
   }
 
-  const passwordHash = await bcrypt.hash(input.password, 12);
-  const rawToken = randomBytes(32).toString("base64url");
-  const tokenHash = createHash("sha256")
-    .update(rawToken)
-    .digest("hex");
-
-  const connection = await pool.getConnection();
+  let connection;
 
   try {
+    const passwordHash = await bcrypt.hash(input.password, 12);
+    const rawToken = randomBytes(32).toString("base64url");
+    const tokenHash = createHash("sha256")
+      .update(rawToken)
+      .digest("hex");
+
+    connection = await pool.getConnection();
     await connection.beginTransaction();
-
-    const [existing] = await connection.execute(
-      `SELECT id
-       FROM users
-       WHERE email = ?
-       LIMIT 1
-       FOR UPDATE`,
-      [input.email]
-    );
-
-    if (existing.length > 0) {
-      await connection.rollback();
-
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Email tidak dapat digunakan untuk registrasi.",
-        },
-        { status: 409 }
-      );
-    }
 
     const [userResult] = await connection.execute(
       `INSERT INTO users
@@ -119,12 +99,12 @@ export async function POST(request) {
       {
         success: true,
         message:
-          "Registrasi berhasil dibuat. Akun menunggu verifikasi email.",
+          "Registrasi berhasil. Silakan login menggunakan akun yang telah dibuat.",
       },
       { status: 201 }
     );
   } catch (error) {
-    await connection.rollback().catch(() => {});
+    await connection?.rollback().catch(() => {});
 
     if (error.code === "ER_DUP_ENTRY") {
       return NextResponse.json(
@@ -136,7 +116,7 @@ export async function POST(request) {
       );
     }
 
-    console.error("Register failed:", error.message);
+    console.error("Register failed:", error.code || "UNKNOWN_ERROR");
 
     return NextResponse.json(
       {
@@ -146,6 +126,6 @@ export async function POST(request) {
       { status: 500 }
     );
   } finally {
-    connection.release();
+    connection?.release();
   }
 }

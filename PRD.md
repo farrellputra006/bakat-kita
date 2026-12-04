@@ -17,8 +17,8 @@
 | Tanggal | 18 Oktober 2026 (WIB) |
 | Sumber utama | `prd.pdf` sebagai baseline; dokumen pendukung dan audit digunakan untuk koreksi editorial. Scope, ID requirement, dan status per requirement dipertahankan. |
 | Rilis yang dicakup | MVP (rinci) dan Fase 2 (hanya daftar) |
-| Jumlah requirement | 112 FR (MVP) dan 15 NFR; 6 butir Fase 2 tanpa rincian |
-| Keputusan terbuka / konflik / gap | 24 OD (14 penghalang), 15 konflik, dan 10 gap skema |
+| Jumlah requirement | 114 FR (MVP) dan 15 NFR; 6 butir Fase 2 tanpa rincian |
+| Keputusan terbuka / konflik / gap | 24 OD (13 penghalang), 15 konflik, dan 10 gap skema; P1-P10 dicatat terpisah. |
 | Tujuan dokumen | Menjadi baseline kebutuhan produk. Bukan pengganti `design.md` atau `plan.md`. |
 
 ### 1.1 Cara membaca dan legenda
@@ -39,7 +39,7 @@ Inventaris berikut mempertahankan status ketersediaan yang tercatat dalam dokume
 | S3 | `BakatKita_ERD.docx` | Ringkasan, tabel perubahan, pencocokan invarian T, dan kesiapan DDL dibaca; diagram gambar tidak dibaca sebagai teks. | ERD |
 | S4 | `BakatKita_Relasi_dan_Integritas.docx` | Dibaca penuh menurut audit sumber. | REL |
 | S5 | `BakatKita_Sitemap.docx` | Dokumen final tidak tersedia; `sitemap.js` generator lama dibaca sebagai representasi lama, bukan pengganti dokumen final. | SIT |
-| S6 | `bakatkita-db.zip`, migration `0001`–`0007` (`db/migrations/`) | DDL dan seed dibaca penuh menurut audit sumber. | DDL / SEED |
+| S6 | `bakatkita-db.zip`, migration `0001`–`0008` (`db/migrations/`) | Inventaris migration terkini diverifikasi oleh Stage 5 Audit; riwayat dokumen sumber awal yang menyebut 0001–0007 bersifat historis. Audit schema bukan bukti seluruh test suite lulus. | DDL / SEED |
 | S7 | `db/contract/schema-contract.json`, `tests/integration/register.json`, `tests/db/`, `db/.js`, `scripts/*`, `README.md`, `docs/MIGRATIONS.md`, `package.json` | Kontrak dan register ditinjau; tes disebutkan tetapi tidak dijalankan pada audit sumber awal. | KTR / T-REG |
 | S8 | `BakatKita.pdf` (dokumen konsep awal) | Bagian pembuka dan scope dibaca; menurut sumber, kemudian digantikan oleh Revisi. | PDF |
 | S9 | `Revisi.docx`, `build.js` | `Revisi.docx` dicatat sebagai keluaran generator lama dan tidak digunakan sebagai sumber independen. | — |
@@ -62,7 +62,7 @@ tercatat dalam percakapan proyek; bukan klaim bahwa seluruh MVP selesai.
 | Area | Progres yang tercatat | Status dan batasan |
 |---|---|---|
 | Repository aplikasi | Next.js di `C:\laragon\www\bakatkita`; App Router, React, JavaScript, Tailwind CSS, Node.js Route Handlers. | Foundation tersedia; bukan bukti seluruh UI/FR selesai. |
-| Database | Paket `bakatkita-db`, migration 0001–0007, database Laragon/MySQL. | Migration yang sudah diterapkan immutable; perubahan skema hanya melalui migration baru. Tes penuh pada MySQL 8.4.3 tetap perlu bukti terbaru. |
+| Database | Paket `bakatkita-db`, migration 0001–0008, database development `bakatkita_dev` pada MySQL 8.4.3 (Stage 5 Audit). | Schema verifier melaporkan 53 tabel domain, 90 FK, 64 UNIQUE, 12 CHECK dan schema sesuai contract. Tabel e-learning yang diperiksa berisi 0 baris; Stage 5 tidak menjalankan test suite. Migration historis tetap immutable; fakta schema, status test, dan target desain dijelaskan terpisah di §12.1 dan §12.6. |
 | Seed career path | Tiga path: Web Developer (Frontend), UI/UX Designer, Data Analyst; 16 skill, 16 relasi `path_skills`, tiga profil RIASEC matriks versi 1. | Data inti tersedia; tidak membuktikan seluruh materi, modul, quiz, proyek, rubrik atau bank soal skill assessment tersedia. |
 | Career Discovery questions | 36 pernyataan, enam pertanyaan aktif untuk setiap dimensi R, I, A, S, E, C. | Seed tersedia. Instrumen belum dinyatakan tervalidasi secara psikometrik. |
 | DB helper | `lib/db/connection.js` memakai pool `mysql2`; `lib/db/query.js` menyediakan helper query server-only. | Fondasi akses DB tersedia; pengujian integrasi menyeluruh tetap diperlukan. |
@@ -81,15 +81,20 @@ tercatat dalam percakapan proyek; bukan klaim bahwa seluruh MVP selesai.
 
 -   **Tersedia** berarti file, seed, atau endpoint tercatat telah
     dibuat; bukan otomatis memenuhi acceptance criteria.
+
 -   **Terverifikasi** hanya digunakan jika ada hasil pengujian konkret
     yang tercatat.
+
 -   **Belum tersedia** berarti belum ada bukti implementasi dalam
     progres yang diketahui.
+
 -   **Belum dikonfirmasi** berarti kode ada tetapi hasil lint/build/tes
     terakhir belum tersedia.
--   Migration 0001--0007 yang telah diterapkan tidak diubah atau
+
+-   Migration 0001--0008 yang telah diaudit tidak diubah atau
     dihapus. Perubahan skema yang disetujui harus memakai migration
     baru, memperbarui schema contract, dan menambah tes.
+
 -   Target MySQL 8.4.x dan scope MVP/Fase 2 tetap seperti sumber.
 
 ## 2. Ringkasan eksekutif
@@ -102,12 +107,11 @@ e-certificate (REV, pembuka dan §3). Platform menggabungkan career
 discovery, skill assessment, learning roadmap, project-based learning,
 mentor review, achievement, e-certificate, dan informasi bootcamp.
 
-MVP mencakup alur inti dari registrasi sampai sertifikat dengan tiga
-career path (Web Developer (Frontend), UI/UX Designer, Data Analyst),
-peran Peserta, Mentor, dan Admin, serta 51 tabel domain A sampai F.
+PRD mempertahankan alur produk registrasi sampai sertifikat serta tiga Career Path (Web Developer (Frontend), UI/UX Designer, Data Analyst), dengan peran Peserta, Mentor, dan Admin. Stage 5 Audit melaporkan 53 tabel domain A sampai F pada schema saat ini. Target perencanaan K-02 adalah 3 Career Path, 10 Program, 50 Module, 250 Lesson, dan 10 Final Project; target ini bukan jumlah data aktual atau persetujuan bahwa seluruh katalog masuk MVP. Cakupan rollout 10 Program versus pilot Program 01 tetap terbuka pada P8.
+
 Portfolio, bootcamp, dan analytics adalah Fase 2 (REV §5.1).
 
-Posisi proyek saat ini: fondasi aplikasi Next.js, helper database, sejumlah API, seed Career Discovery, serta fondasi autentikasi sudah tercatat dibuat. Ini belum membuktikan MVP selesai atau seluruh acceptance criteria terpenuhi. Registrasi masih belum end-to-end karena email verifikasi belum dikirim dan endpoint verifikasi belum tersedia; halaman login/register masih placeholder pada snapshot terakhir. Keputusan terbuka dan konflik sumber tetap berlaku, termasuk jumlah modul (15 atau 16), penyedia infrastruktur, dan aturan final.
+Posisi proyek: progres sebelumnya mencatat fondasi aplikasi Next.js, helper database, sejumlah API, seed Career Discovery, dan autentikasi. Stage 5 Audit menginspeksi file aplikasi/API; keberadaan kode tidak membuktikan seluruh requirement selesai atau teruji. Catatan UI dan alur yang bersumber dari progres 18 Oktober 2026 adalah snapshot bertanggal, bukan verifikasi terkini. Target perencanaan kurikulum ditetapkan K-02; cakupan MVP dan keputusan owner yang belum selesai tercatat pada §16.7.
 
 ## 3. Latar belakang, masalah, dan tujuan produk
 
@@ -148,11 +152,27 @@ Target adalah usulan awal REV §10 dan ditetapkan ulang setelah ada baseline uji
 | KPI-02 | Roadmap activation | Persen pengguna yang memulai modul pertama | >= 50% | module_progress.started_at |
 | KPI-03 | Module completion | Persen modul yang dimulai lalu diselesaikan | >= 35% | module_progress.status, completed_at |
 | KPI-04 | Project approval | Persen proyek Approved dalam maksimal 2 revisi | >= 60% | submissions.attempt_no, reviews.verdict |
-| KPI-05 | Waktu review mentor | Rata-rata dari submission sampai keputusan | <= 3 hari kerja | submissions.submitted_at, reviews.reviewed_at |
+| KPI-05 | Submission Turnaround Time (TAT) — kebijakan simulasi P9 | End-to-end TAT dari submissions.submitted_at sampai keputusan FINAL pertama yang valid; definisi kebijakan tercatat pada P9-D01–D14 sebagai asumsi proyek, sementara dukungan teknis masih divalidasi | Target KPI belum ditetapkan; target historis <=3 hari kerja tidak aktif | submissions.submitted_at; reviews.reviewed_at (semantik timestamp FINAL pertama perlu diverifikasi); data transisi/assignment yang dibutuhkan belum lengkap |
 | KPI-06 | Sertifikat terbit | Jumlah e-certificate terbit pada masa uji coba | >= 20 | certificates.status, issued_at |
 | KPI-07 | Retensi 30 hari | Pengguna kembali dalam 30 hari setelah registrasi | >= 25% | users.last_login_at (lihat GAP-10) |
 | KPI-08 | Kepuasan pengguna | Rata-rata rating survei (1 sampai 5) | >= 4,0 | satisfaction_surveys.rating |
 | KPI-09 | Okupansi bootcamp (Fase 2) | Kuota terisi dibanding tersedia | >= 70% | tabel Fase 2 (belum dirinci) |
+
+### KPI-05 — Submission Turnaround Time (TAT), P9
+
+**Status kebijakan: ASSUMED PRODUCT POLICY FOR COMPETITION PROJECT; ditetapkan sebagai Simulated Product Owner Decisions P9-D01–P9-D14.** Tidak ada Owner eksternal yang memberi persetujuan. PRD tetap `0.2.2-draft` dan belum disetujui. P9 tetap OPEN untuk technical validation dan implementasi; kebijakan simulasi bukan bukti fitur tersedia.
+
+- **Tujuan dan populasi:** KPI-05 adalah process KPI end-to-end untuk penyelesaian proses submission, bukan ukuran tunggal performa individu mentor. Completed TAT hanya mencakup submission dengan keputusan FINAL pertama yang valid; yang belum FINAL tidak masuk TAT selesai dan tetap dilaporkan terpisah sebagai backlog.
+- **Titik awal/akhir dan formula:** `TAT = timestamp keputusan FINAL pertama yang valid - submissions.submitted_at`, dihitung dalam menit operasional menurut kalender P9-D04. Timestamp akhir harus merepresentasikan FINAL pertama yang valid. `reviews.reviewed_at` hanya boleh dipakai setelah semantik dan keandalannya diverifikasi; jangan mengasumsikan `finalized_at` atau `review_started_at` tersedia. Timestamp FINAL pertama tidak ditimpa oleh koreksi selanjutnya; aturan koreksi tetap P3.
+- **Submission ulang dan reassignment:** Submission baru setelah FINAL `REVISION` merupakan siklus tersendiri dengan `submitted_at`-nya sendiri sesuai K-23. Reassignment tidak mereset TAT dan menggunakan histori assignment efektif sesuai K-24.
+- **Kalender operasional:** Asumsi kalender P9 memakai `Asia/Jakarta`, Senin–Jumat, jam 09.00–12.00 dan 13.00–17.00 WIB; istirahat 12.00–13.00 tidak dihitung. Satu hari = 420 menit operasional. Perhitungan menggunakan menit operasional dan laporan menyajikan jam operasional serta ekuivalen hari operasional. Sabtu/Minggu tidak dihitung; hari libur hanya dikecualikan bila ditandai non-operasional pada kalender yang berlaku. Kiriman di luar jam operasional mulai dihitung pada periode operasional berikutnya. Kalender historis harus berversi dan dapat diidentifikasi. Ini asumsi produk simulasi, bukan kalender operasional nyata yang sudah terbukti.
+- **Agregasi, cohort, target:** Pelaporan bulanan menampilkan median sebagai KPI utama, rata-rata sebagai pelengkap, dan `n` untuk populasi observasi yang sama. Jika `n=0`, tampilkan tidak tersedia, bukan nol. Completion cohort dikelompokkan menurut bulan FINAL pertama; submission cohort menurut bulan `submitted_at`, dengan outstanding tetap terlihat. Tidak ada target numerik sekarang. Evaluasi baseline awal disarankan setelah sekurangnya 3 bulan atau 30 completed submissions, mana yang lebih lambat; observasi dapat diperpanjang sampai 6 bulan. Jika volume tetap rendah, laporkan deskriptif tanpa klaim target tervalidasi. Angka tersebut asumsi perencanaan, bukan target resmi atau kecukupan statistik yang dijamin.
+- **Backlog:** Laporkan submission backlog dan project follow-up backlog sebagai dua unit terpisah. Kategori submission: `UNASSIGNED_QUEUE` untuk submission `SUBMITTED` tanpa mentor efektif; `WAITING_FOR_MENTOR` untuk `SUBMITTED` dengan mentor efektif sebelum review dimulai. `IN_REVIEW` bukan waiting queue. `PENDING_PARTICIPANT_ACTION` adalah project `REVISION_REQUESTED` setelah FINAL `REVISION`, bukan submission yang belum FINAL. Satu item masuk tepat satu kategori per snapshot; kondisi yang tak dapat dipetakan dicatat sebagai exception, bukan dipaksakan.
+- **Snapshot dan usia backlog:** Snapshot tersimpan pada akhir bulan pukul 23.59 WIB, dapat direproduksi, dan koreksi dibuat sebagai revisi baru dengan alasan, waktu, pelaku jika tersedia, sumber data dan versi kalender. Age band 0–5, 6–10, 11–15, dan >15 hari operasional adalah klasifikasi analitis, bukan SLA, target, atau eskalasi. Titik awal submission backlog adalah `submitted_at`; project follow-up memakai timestamp FINAL `REVISION` yang valid.
+- **Metrik pendukung proses:** Mentor Queue Time mengukur assignment mentor efektif sampai review dimulai; interval assignment/reassignment harus direkonstruksi tanpa overlap atau double count dan waktu tanpa mentor tidak dibebankan ke mentor. Mentor Review Execution Duration mengukur durasi status `IN_REVIEW`, tetapi bukan otomatis waktu kerja aktif. Bila histori event tak memadai, laporkan sebagai process-level duration. Atribusi durasi `IN_REVIEW` ketika mentor berganti sementara status tetap berlangsung masih OPEN; jangan mengarang formula atribusi individual.
+- **Batas terhadap SLA:** Kalender/formula TAT terpisah dari FR-MEN-012 dan K-25/K-26. SLA tetap mengukur umur submission `SUBMITTED` saat dibaca, Senin–Jumat WIB tanpa kalender libur, mengecualikan tanggal pengiriman, berhenti saat `IN_REVIEW`, nilai awal N=5 provisional, dan tidak memerlukan scheduler. `review_assignments.due_at` bukan sumber kebenaran SLA.
+- **Data dan technical validation:** Stage 5 Audit memverifikasi kolom `submissions.submitted_at`, `reviews.reviewed_at`, serta `review_assignments.assigned_at`, `due_at`, `completed_at`; audit tidak membuktikan semantik FINAL pertama, first `IN_REVIEW`, histori assignment/reassignment efektif, snapshot historis, atau kalender operasional berversi. Tabel e-learning yang diperiksa berisi nol baris. Kebutuhan timestamp/event, interval, snapshot, kalender dan audit trail harus dianalisis; tidak ada kolom/tabel yang diklaim tersedia tanpa bukti.
+- **Hubungan requirement:** P9 belum memiliki FR resmi. P9-AC-01 sampai P9-AC-12 di §14.7 tetap ID proposal/non-official, tidak menambah hitungan FR/AC dan bukan bukti implementasi. Target historis <=3 hari kerja tidak aktif; N=5 K-25 bukan target KPI. Lihat [P9 Simulated Product Owner Decisions](docs/srs/phase-2-curriculum/P9_SIMULATED_PRODUCT_OWNER_DECISIONS.md) dan P9-D01–D14.
 
 KPI-07 punya keterbatasan data (GAP-10). KPI-09 bergantung pada Fase 2.
 
@@ -174,8 +194,11 @@ KPI-07 punya keterbatasan data (GAP-10). KPI-09 bergantung pada Fase 2.
 ### 6.2 Batas konten MVP (REV §8)
 
 - Tiga career path dengan konten lengkap, bukan banyak path setengah jadi.
-- Jumlah modul: **OD-01** (15 menurut REV §8, 16 menurut ATR §3 dengan satu modul satu skill: Web Developer 6, UI/UX 5, Data Analyst 5).
-- Konten minimum: tiap modul 3 sampai 4 materi, 1 quiz (minimal 10 soal aktif, T18), 1 project dengan rubrik; bank soal assessment minimal 8 soal per skill (T19); 36 pernyataan Career Discovery; matriks RIASEC tiga path. Seluruhnya belum ada di repository (GAP-08).
+- Baseline target perencanaan K-02 adalah 3 Career Path, 10 Program, 50 Module, 250 Lesson, dan 10 Final Project. Alokasi katalog 4/3/3 Program menghasilkan target 20/15/15 Module per Career Path, dengan target 5 Module per Program. Angka 15, 16, dan 48 di sumber historis telah digantikan untuk baseline perencanaan; OD-01 tetap tercatat sebagai sejarah dan tidak menentukan jumlah MVP. Target ini bukan constraint, ambang publikasi, jumlah aktual, atau bukti konten tersedia.
+- Program 01 adalah pilot dengan 5 Module dan 25 judul Lesson. Judul/urutan tersedia, tetapi materi dan completion criteria belum tersedia; jangan menganggap pilot siap dipublikasikan hanya dari judul (K-03, K-41).
+- Apakah MVP mencakup seluruh katalog 10 Program atau memulai hanya dari Program 01 tetap merupakan keputusan owner P8. Early access gratis; tidak ada pembayaran dalam MVP.
+- Baseline rencana K-02 tetap 3 Career Path, 10 Program, 50 Module, 250 Lesson, dan 10 Final Project; ini target, bukan data atau batas schema. Distribusi target module 20/15/15 (5 per Program). Program 01 pilot memiliki 5 Module dan 25 Lesson, tetapi sumber hanya memastikan judul dan urutan; materi lengkap belum tersedia. Rollout 10 Program tetap terbuka pada P8. Pembayaran tidak diaktifkan untuk early access gratis.
+- Konten kurikulum dan lesson Program 01 belum lengkap/siap publikasi. Stage 5 melaporkan 0 baris pada tabel e-learning yang diperiksa; hal ini bukan bukti bahwa tabel/path/skill non-e-learning kosong. Kelengkapan seluruh seed di luar cakupan pemeriksaan Stage 5 tidak diasumsikan (GAP-08).
 - Ukuran halaman: Sitemap lama mencatat 61 halaman, 54 MVP dan 7 Fase 2 (hitungan dari `sitemap.js`; REL §8 mencocokkan 54 halaman MVP ke tabel).
 
 ## 7. Fitur di luar MVP dan fase lanjutan
@@ -216,9 +239,9 @@ Modul adalah pengelompokan PRD berdasarkan fitur REV §5.1 dan area Sitemap; dom
 | PUB | Halaman Publik | - | Landing, privasi, syarat, halaman error. | Verifikasi sertifikat ada di CERT. | 3 |
 | CD | Career Discovery | B, C | Instrumen RIASEC 36 pernyataan, skor, korelasi Pearson, rekomendasi, katalog path, riwayat. | Tidak: skill assessment, roadmap. | 14 |
 | SA | Skill Assessment dan Skill Gap | B, C | Pemetaan skill-path, bank soal, assessment, level, gap, prioritas. | Tidak: penyusunan roadmap (LRN). | 10 |
-| LRN | Enrollment, Roadmap, dan Pembelajaran | C, D, E | Enrollment, roadmap, status modul, materi, quiz, penyelesaian enrollment, dashboard, survei. | Tidak: authoring konten (CLS), review project (MEN). | 16 |
+| LRN | Enrollment, Roadmap, dan Pembelajaran | C, D, E | Enrollment, roadmap, status modul, materi, quiz, penyelesaian enrollment, dashboard, survei. | Tidak: authoring konten (CLS), review project (MEN).| 17 |
 | MEN | Submission dan Mentor Review | E | Pengiriman project, penugasan, rubrik, review, revisi, SLA, koreksi. | Tidak: penerbitan sertifikat (CERT). | 17 |
-| CLS | Kelas dan Konten Mentor | D | Kelas, modul, materi, quiz, project, rubrik, moderasi, versi konten. | Tidak: pengerjaan peserta. | 9 |
+| CLS | Kelas dan Konten Mentor | D | Kelas, modul, materi, quiz, project, rubrik, moderasi, versi konten. | Tidak: pengerjaan peserta. | 10 |
 | ACH | Achievement | F | Delapan badge berbasis event, pencabutan dan pemulihan oleh admin. | Tidak: sertifikat. | 7 |
 | CERT | Sertifikat dan Verifikasi | F | Penerbitan, PDF, QR, LinkedIn, pencabutan, penerbitan ulang, verifikasi publik. | Tidak: badge. | 9 |
 | ADM | Admin: Master Data, Pengguna, Pengaturan | A, B | Dashboard, pengguna dan mentor, master data, pengaturan sistem, audit log. | Tidak: analytics lengkap (Fase 2). | 10 |
@@ -384,7 +407,6 @@ File diunggah langsung dari browser ke object storage, tidak lewat fungsi server
 - Keputusan terkait: OD-16
 
 #### FR-FILE-002: Kepemilikan dan tujuan file
-
 files.purpose (AVATAR, MATERIAL, SUBMISSION) harus sesuai pemakaiannya dan files.uploaded_by harus pemilik data yang memakainya.
 
 - Sumber: REL T04; DDL 0001 files
@@ -641,7 +663,7 @@ Pengguna boleh mengulang assessment untuk path yang sama setelah jeda assessment
 
 #### FR-SA-009: Skill gap dan prioritas
 
-Level efektif skill adalah level assessment; bila modul skill itu sudah COMPLETED (di path mana pun) levelnya dianggap minimal sama dengan target. Gap = max(target - level efektif, 0). Prioritas = gap x bobot skill. Nilai gap dan priority disimpan sebagai snapshot di roadmap_items.
+Skill Gap menggunakan level assessment dan evidence module COMPLETED pada enrollment lain dengan Career Path yang sama sesuai K-11; gap = max(target - effective level, 0), priority = gap x weight. Gap 0 tidak mengatur `is_mastered` otomatis. Program roadmap memakai `modules.position`; urutan legacy yang mengandalkan prerequisite dipertahankan.
 
 - Sumber: REV §7.2; ATR §4.2 langkah 1-3, §4.3; DDL 0004 roadmap_items
 - Tabel: `roadmap_items`, `skill_assessment_results`, `path_skills`, `module_progress`
@@ -659,9 +681,9 @@ Halaman Skill Gap membandingkan level pengguna dengan level target tiap skill da
 
 ### 9.6 LRN: Enrollment, Roadmap, dan Pembelajaran
 
-#### FR-LRN-001: Enrollment ke career path
+#### FR-LRN-001: Enrollment ke Program
 
-Memilih career path membuat enrollments berstatus ACTIVE pada kelas PUBLISHED path itu. Hanya akun role USER yang dapat mendaftar. Satu pengguna hanya punya satu enrollment ACTIVE.
+Enrollment baru ditujukan ke Program melalui `programId` positif, bukan ke Career Path yang mungkin memiliki beberapa Program. Kelas dan Curriculum Version yang dipilih harus sama-sama PUBLISHED. Hanya role USER yang dapat mendaftar dan satu pengguna hanya dapat memiliki satu enrollment ACTIVE secara global. `careerPathId` lama hanya diterima jika dapat dipetakan ke tepat satu pasangan Program/version/class PUBLISHED; selain itu server meminta pemilihan Program secara eksplisit (K-05, K-08, K-32).
 
 - Sumber: REV §5.1 Learning; ATR §2.2 Enrollment, §3; REL T05, T29
 - Tabel: `enrollments`, `classes`, `users`
@@ -669,9 +691,9 @@ Memilih career path membuat enrollments berstatus ACTIVE pada kelas PUBLISHED pa
 - Fase: MVP
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 
-#### FR-LRN-002: Ganti career path
+#### FR-LRN-002: Re-enrollment dan perpindahan Program
 
-Mengganti path mengarsipkan enrollment lama (ARCHIVED) dan mengaktifkan yang baru dalam satu transaksi. Progress dan sertifikat path lama tetap tersimpan. Enrollment ARCHIVED dapat diaktifkan kembali (baris enrollment yang sama, karena UNIQUE user_id + class_id).
+Enrollment ARCHIVED bersifat final dan tidak dapat diaktifkan kembali. Setelah enrollment sebelumnya COMPLETED atau ARCHIVED, peserta dapat membuat enrollment baru sebagai baris baru pada versi dan kelas PUBLISHED terbaru untuk Program yang dipilih. Progres lama tidak dipindah atau digabung, tetap tersimpan read-only, dan enrollment lama tidak berubah otomatis ketika versi/class diarsipkan. Re-enrollment mengikuti prasyarat assessment yang berlaku pada keputusan K-06; cakupan prasyarat assessment untuk semua first enrollment tetap terbuka dan FR-SA-007 tidak diubah (K-06, K-09, K-10, K-33).
 
 - Sumber: REV §3.3 Ganti career path; ATR §2.2 Enrollment, §4.4; REL T29
 - Tabel: `enrollments`, `module_progress`, `status_history`
@@ -681,7 +703,7 @@ Mengganti path mengarsipkan enrollment lama (ARCHIVED) dan mengaktifkan yang bar
 
 #### FR-LRN-003: Pembuatan roadmap
 
-Roadmap dibuat untuk enrollment ACTIVE dari hasil assessment COMPLETED milik pengguna yang sama untuk path yang sama, atau tanpa assessment (FR-SA-007). Satu enrollment hanya punya satu roadmap ACTIVE. Roadmap berisi semua modul aktif kelas dan module_progress dibuat untuk setiap item.
+Roadmap terikat pada enrollment, class, Program, dan Curriculum Version yang sama. Untuk enrollment Program, roadmap memakai seluruh Module dalam versi enrollment; setiap item memiliki progress terkait. Satu enrollment hanya memiliki satu roadmap ACTIVE. Roadmap baru tidak mencampur atau memindahkan riwayat enrollment lain. Prasyarat assessment untuk first enrollment tetap mengikuti ruang lingkup requirement yang berlaku dan pertanyaan terbukanya; K-06 secara eksplisit mengatur prasyarat pada re-enrollment.
 
 - Sumber: ATR §2.2 Roadmap, §4.2; REL T06, T07; DDL 0004
 - Tabel: `roadmaps`, `roadmap_items`, `module_progress`, `skill_assessment_attempts`
@@ -691,16 +713,16 @@ Roadmap dibuat untuk enrollment ACTIVE dari hasil assessment COMPLETED milik pen
 
 #### FR-LRN-004: Urutan roadmap
 
-Urutan roadmap: ulangi sampai semua modul tertempatkan; himpunan siap adalah modul yang semua prasyarat skill-nya terpenuhi (mastered atau sudah ditempatkan); ambil prioritas tertinggi; jika seri, pakai urutan posisi modul di kelas. Hasil disimpan di roadmap_items.position.
+Untuk enrollment Program, urutan roadmap mengikuti `modules.position` pada Curriculum Version; posisi tersebut disalin ke `roadmap_items.position`, dan Module N+1 terbuka setelah Module N COMPLETED. Program tidak disusun ulang menurut prioritas Skill Gap. Perilaku urutan `orderModulesByPrerequisite` dan roadmap lama untuk enrollment Career Path tetap dipertahankan (K-04, K-16).
 
 - Sumber: ATR §4.2 langkah 5, §4.3; REV §7.2 Roadmap
 - Tabel: `roadmap_items`, `modules`, `skill_prerequisites`
 - Fase: MVP
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 
-#### FR-LRN-005: Modul mastered
+#### FR-LRN-005: Bukti module selesai dan status mastered
 
-Modul dengan gap 0 ditandai mastered (roadmap_items.mastered dan module_progress.is_mastered). Materi dan quiz menjadi opsional; project tetap wajib untuk sertifikat. Bila semua gap 0, semua modul mastered dan peserta tetap mengerjakan semua project.
+Skill Gap menggunakan bukti Module COMPLETED dari seluruh enrollment peserta pada Career Path yang sama; re-enrollment tidak menurunkan bukti tersebut. Gap 0 tidak mengisi `is_mastered` secara otomatis. Module completion tetap bergantung pada seluruh required Lesson dan evaluasi wajib sesuai FR-LRN-007. Apakah status mastered mengubah kewajiban Lesson/evaluasi atau Final Project masih terbuka pada P10; tidak ada kewajiban yang dikecualikan berdasarkan asumsi (K-11, K-15).
 
 - Sumber: ATR §4.2 langkah 4, §4.4; REV §3.3 Skill gap kecil atau nol
 - Tabel: `roadmap_items`, `module_progress`, `project_progress`
@@ -708,9 +730,9 @@ Modul dengan gap 0 ditandai mastered (roadmap_items.mastered dan module_progress
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 - Keputusan terkait: OD-04
 
-#### FR-LRN-006: Pembaruan roadmap saat ada modul baru
+#### FR-LRN-006: Roadmap dan versi kurikulum baru
 
-Modul baru pada kelas yang sudah diikuti tidak mewajibkan enrollment yang ada. Perintah "Perbarui roadmap" hanya menambah baris yang kurang dan tidak mengubah progress yang ada.
+Curriculum Version PUBLISHED tidak diubah. Perubahan atau tambahan Module diterbitkan sebagai Curriculum Version baru. Enrollment yang sudah ada tetap terikat pada class/version semula dan roadmap/progress-nya tidak otomatis dipindahkan atau digabung; enrollment baru memakai pasangan version/class PUBLISHED terbaru (K-01, K-10, K-32, K-33).
 
 - Sumber: REL §2 Modul baru pada kelas yang sudah diikuti; REL T07
 - Tabel: `roadmap_items`, `module_progress`
@@ -718,18 +740,18 @@ Modul baru pada kelas yang sudah diikuti tidak mewajibkan enrollment yang ada. P
 - Fase: MVP
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 
-#### FR-LRN-007: Status modul
+#### FR-LRN-007: Penyelesaian Module
 
-Status module_progress: LOCKED, AVAILABLE, IN_PROGRESS, COMPLETED. AVAILABLE bila semua prasyarat COMPLETED atau mastered. IN_PROGRESS saat materi pertama dibuka. COMPLETED bila semua materi selesai, quiz PASSED, dan project APPROVED (untuk modul mastered, materi dan quiz opsional).
+Status progress Module diturunkan server. Module menjadi COMPLETED hanya setelah seluruh required Lesson dan seluruh evaluasi pembelajaran wajib pada Module itu terpenuhi. Untuk Module 05, Final Project APPROVED menjadi syarat Module completion hanya bila secara eksplisit ditetapkan sebagai completion requirement; keputusan hubungan itu tetap terbuka pada P1. Lesson progress dan module progress diperbarui dalam satu transaksi setelah kewajiban terakhir terpenuhi. Project approval, Module completion, Program completion, enrollment COMPLETED, dan kelayakan sertifikat adalah status berbeda (K-15, K-40, P1, P5).
 
 - Sumber: ATR §2.2 Module progress; REV §7.3
 - Tabel: `module_progress`, `material_progress`, `quiz_attempts`, `project_progress`
 - Fase: MVP
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 
-#### FR-LRN-008: Materi berurutan
+#### FR-LRN-008: Lesson berurutan dan akses historis
 
-Materi dalam satu modul dibuka berurutan (TEXT, VIDEO_LINK, atau FILE) dengan penanda selesai dibaca (material_progress).
+Lesson pada Curriculum Version memiliki urutan linear. Untuk enrollment ACTIVE, Lesson N hanya dapat dimulai setelah Lesson N-1 COMPLETED; status terkunci dihitung dan divalidasi server. Lesson completion divalidasi server berdasarkan completion criteria per Lesson, bukan status atau persentase yang dikirim client. Sampai criteria yang disetujui tersedia, aksi progress yang diterima hanya `START` (K-04, K-12, K-14). Enrollment COMPLETED atau ARCHIVED dapat membaca materi/version yang terikat tanpa batas urutan, tetapi tidak dapat mengubah progress; akses mengikuti status version PUBLISHED atau ARCHIVED dan hak enrollment, bukan status class saja (K-10, K-30).
 
 - Sumber: REV §7.3; SIT Materi; DDL 0005 material_progress
 - Tabel: `materials`, `material_progress`, `files`
@@ -747,9 +769,9 @@ Memulai quiz membuat quiz_attempts (IN_PROGRESS) dan semua baris quiz_attempt_an
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 - Keputusan terkait: OD-13
 
-#### FR-LRN-010: Batas percobaan quiz per hari
+#### FR-LRN-010: Percobaan quiz tanpa batas dan resume
 
-Maksimal 3 percobaan quiz per hari kalender WIB per modul (system_settings quiz.max_attempts_per_day); setiap percobaan yang dimulai dihitung. Penghitungan dilakukan setelah mengunci module_progress.
+Quiz dapat diulang tanpa batas dan tanpa cooldown. Maksimal satu quiz_attempt berstatus IN_PROGRESS per enrollment dan quiz; permintaan berikutnya melanjutkan attempt aktif yang sama. Attempt menyimpan urutan soal acak dan jawaban untuk resume; best score dipertahankan dan tidak diturunkan oleh attempt berikutnya. Nomor attempt dihitung server secara aman dalam transaksi; UNIQUE constraint target mengunci pasangan enrollment/quiz. Nilai questions_per_attempt dan pass_percent tetap mengikuti konfigurasi sampai SME menetapkan (K-17).
 
 - Sumber: REV §7.3; ATR §1, §2.2; REL T15; SEED quiz.max_attempts_per_day
 - Tabel: `quiz_attempts`, `module_progress`, `system_settings`
@@ -778,9 +800,9 @@ Setelah quiz selesai pengguna melihat hasil dan pembahasan.
 - Fase: MVP
 - Status: Skema belum cukup (GAP-05); aplikasi: belum diaudit per requirement; lihat §1.4
 
-#### FR-LRN-013: Penyelesaian enrollment
+#### FR-LRN-013: Status enrollment dan Program completion
 
-Enrollment menjadi COMPLETED hanya bila semua module_progress yang tercatat untuk enrollment itu COMPLETED. Modul nonaktif (modules.is_active = 0) yang belum selesai tidak dihitung.
+Status enrollment `COMPLETED` tidak boleh dianggap otomatis setara dengan Program Completion atau certificate eligibility. Gate B / Program Completion menurut K-40 memerlukan seluruh required learning pada Module 01–05, evaluasi pembelajaran wajib, Final Project APPROVED, dan prasyarat Program lain yang disepakati; Final Project approval saja tidak cukup. Hubungan gate tersebut dengan transisi enrollment ke `COMPLETED` dan penerbitan sertifikat belum diputuskan dan tetap terbuka pada P5. Syarat transisi enrollment tidak disimpulkan dari jumlah Module yang kebetulan tercatat.
 
 - Sumber: ATR §2.2 Enrollment; REL T08, §9 keputusan 2
 - Tabel: `enrollments`, `module_progress`, `modules`, `status_history`
@@ -816,11 +838,20 @@ Peserta mengisi survei singkat (rating 1 sampai 5, komentar opsional) satu kali 
 - Fase: MVP
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 
+#### FR-LRN-017: Refleksi Lesson
+
+Peserta pemilik enrollment ACTIVE dapat membuat dan mengedit satu refleksi teks biasa per enrollment dan Lesson setelah Lesson dimulai. Refleksi tidak memiliki skor, tidak dirender sebagai HTML, dan hanya menyimpan jawaban terkini tanpa riwayat revisi untuk pilot. Batas panjang divalidasi setelah trim dari konfigurasi; 20–2.000 karakter adalah nilai awal provisional. Refleksi pemilik dapat dibaca pada enrollment ACTIVE, COMPLETED, atau ARCHIVED; enrollment COMPLETED/ARCHIVED read-only, dan mentor tidak mendapat akses pada pilot (K-10, K-13, K-17).
+
+- Sumber: Decision Log K-13; Database Design Proposal §4
+- Tabel: target `lesson_reflections` dan enrollment/lesson terkait; belum tersedia pada migration/schema contract saat Stage 5 Audit
+- Fase: MVP
+- Status: kebutuhan PRD; schema/API belum tersedia dan belum diimplementasikan
+
 ### 9.7 MEN: Submission dan Mentor Review
 
-#### FR-MEN-001: Project terbuka setelah quiz lulus
+#### FR-MEN-001: Gate A pembelajaran dan lifecycle submission
 
-project_progress berstatus LOCKED sampai quiz modul PASSED (atau modul mastered), lalu AVAILABLE. Selama LOCKED antarmuka menampilkan "Lulus quiz dulu".
+Brief Final Project dapat dilihat ketika Module 05 terbuka. Gate A sebelum submission hanya memeriksa enrollment/hak akses peserta, seluruh Lesson wajib Module 05, dan evaluasi pembelajaran wajib Module 05 bila ada; Gate A tidak membaca `project_progress`, `submissions`, atau `reviews`. Secara terpisah, Submission Lifecycle Validation memeriksa status project, submission terbuka, nomor attempt, dan transisi sesuai K-20–K-23. Perilaku akses peserta untuk status project LOCKED/AVAILABLE tetap terbuka pada P4 (K-35).
 
 - Sumber: REV §7.3; ATR §2.1 tabel transisi LOCKED ke AVAILABLE; SIT Project
 - Tabel: `project_progress`, `quiz_attempts`, `status_history`
@@ -830,7 +861,7 @@ project_progress berstatus LOCKED sampai quiz modul PASSED (atau modul mastered)
 
 #### FR-MEN-002: Pengiriman project
 
-Peserta mengirim tautan (link_url) atau file (maksimal 10 MB, PDF, ZIP, atau gambar). Pengiriman membuat submissions dengan attempt_no berurutan dan rubric_id yang menyalin rubrik is_current project saat dikirim. Hanya satu pengiriman terbuka per project_progress.
+Peserta mengirim submission dengan minimal satu artefak valid berupa file selesai diunggah dan milik peserta, atau URL HTTP/HTTPS yang tidak kosong setelah trim; keduanya boleh disertakan dan aturan Program boleh mensyaratkan keduanya. Catatan saja bukan artefak. Server mengalokasikan `attempt_no` monotonik; hanya satu submission terbuka per enrollment dan project. Rubric yang dipakai disalin/diikat pada submission untuk mempertahankan hasil historis (K-21, K-38, K-42).
 
 - Sumber: REV §9 Upload proyek; ATR §2.1; REL T04, T11; DDL 0005 submissions
 - Tabel: `submissions`, `project_progress`, `rubrics`, `files`
@@ -838,9 +869,9 @@ Peserta mengirim tautan (link_url) atau file (maksimal 10 MB, PDF, ZIP, atau gam
 - Fase: MVP
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 
-#### FR-MEN-003: Batas pengiriman project
+#### FR-MEN-003: Batas bisnis submission project
 
-project_progress.max_attempts default 4 (satu pengiriman awal ditambah 3 revisi; system_settings review.max_revisions = 3). current_attempt_no tidak boleh melebihi max_attempts (CHECK).
+Jumlah submission tidak dibatasi oleh kebijakan bisnis dan tidak memiliki tenggat. Target `project_progress.max_attempts` adalah NULL tanpa default 4; NULL berarti unlimited. Bila kelak digunakan nilai numerik, server memvalidasinya. Target `current_attempt_no` dan `submissions.attempt_no` adalah `BIGINT UNSIGNED`; ini desain target, bukan fakta schema yang sudah diterapkan (K-20, K-42).
 
 - Sumber: REV §7.4; ATR §2.1, §9 keputusan 1; REL T14; DDL 0005; SEED review.max_revisions
 - Tabel: `project_progress`, `system_settings`
@@ -851,7 +882,7 @@ project_progress.max_attempts default 4 (satu pengiriman awal ditambah 3 revisi;
 
 #### FR-MEN-004: Penugasan review dan SLA
 
-Submission otomatis ditugaskan ke mentor pemilik kelas lewat review_assignments (status ACTIVE) dengan due_at 3 hari kerja WIB. Hanya satu assignment ACTIVE per submission. Mentor harus users.status ACTIVE dan verification_status VERIFIED saat menerima assignment.
+Submission ditugaskan ke mentor pemilik class sebagai penilai default melalui `review_assignments`; hanya satu assignment ACTIVE per submission dan mentor harus ACTIVE serta VERIFIED. `due_at` tidak menjadi sumber kebenaran SLA; umur respons dinilai dinamis dari `submitted_at` ketika data dibaca sesuai FR-MEN-012 (K-24–K-26).
 
 - Sumber: REV §4.1 Penugasan review, SLA; ATR §2.1; REL T02, T26; DDL 0005 review_assignments
 - Tabel: `review_assignments`, `submissions`, `classes`, `mentor_profiles`
@@ -872,7 +903,7 @@ Mentor membuka atau mengambil review: submissions dan project_progress berpindah
 
 #### FR-MEN-006: Penilaian rubrik dan finalisasi review
 
-Review dinilai per kriteria rubrik dengan skor 0 sampai 100 dan bobot weight_percent (total bobot rubrik 100). Review FINAL harus menilai semua kriteria. total_score dan verdict dihitung server; verdict APPROVED bila total_score >= approve_threshold (75, disalin dari review.approve_score), selain itu REVISION dengan feedback wajib. Review FINAL tidak dapat diubah.
+Review dinilai server per seluruh kriteria rubric dengan skor 0–100. Bobot tiap rubric version harus >0 sampai 100 dan jumlah tepat 100%; setiap criterion ditandai mandatory atau non-mandatory. Mandatory criterion memiliki `min_score` 1–100; non-mandatory tidak memiliki minimum. Server menghitung weighted sum dengan desimal dan ROUND_HALF_UP dua desimal. Verdict APPROVED hanya bila total minimal 75.00 dan setiap mandatory criterion memenuhi minimum; selain itu REVISION dan feedback wajib. Review FINAL tidak diedit melalui alur biasa. Nilai nama, bobot, dan minimum tiap Program belum ditetapkan (K-19, K-36, K-37).
 
 - Sumber: REV §7.4; ATR §2.1; REL T12; DDL 0005 reviews, review_scores; SEED review.approve_score
 - Tabel: `reviews`, `review_scores`, `rubric_criteria`, `rubrics`
@@ -883,7 +914,7 @@ Review dinilai per kriteria rubrik dengan skor 0 sampai 100 dan bobot weight_per
 
 #### FR-MEN-007: Transisi status project setelah review
 
-Setelah review FINAL: skor >= 75 menjadi APPROVED; skor < 75 pada pengiriman yang belum mencapai max_attempts menjadi REVISION_REQUESTED; skor < 75 pada pengiriman ke-max_attempts menjadi REVISION_LIMIT. submissions menjadi REVIEWED dan review_assignments menjadi COMPLETED. Status project_progress, submissions, review_assignments, dan reviews selalu pasangan yang sah.
+Transisi submission/project/review berjalan dalam satu transaksi. Submission baru membuat submission dan project berstatus SUBMITTED; review dimulai dengan IN_REVIEW; verdict FINAL REVISION membuat submission REVIEWED dan project REVISION_REQUESTED; verdict APPROVED membuat submission REVIEWED dan project APPROVED lalu memicu evaluasi module completion bila relevan. Nama status schema dipertahankan dan tidak dipertukarkan dengan verdict atau label tampilan. `REVISION_LIMIT` tetap nama enum historis tetapi tidak menjadi batas attempt bisnis aktif; setelah project APPROVED, submission baru dilarang (K-20, K-22, K-23).
 
 - Sumber: ATR §2.1; REL T11, T14; DDL 0005
 - Tabel: `project_progress`, `submissions`, `review_assignments`, `reviews`, `status_history`
@@ -893,7 +924,7 @@ Setelah review FINAL: skor >= 75 menjadi APPROVED; skor < 75 pada pengiriman yan
 
 #### FR-MEN-008: Kirim ulang setelah revisi
 
-Dari REVISION_REQUESTED peserta mengirim ulang: attempt_no bertambah 1, status kembali SUBMITTED, dan pengiriman lama menjadi read-only.
+Dari REVISION_REQUESTED peserta dapat membuat submission baru; nomor attempt berikutnya dialokasikan server secara monotonik. Riwayat submission lama tetap read-only. Revision tidak menghapus atau mereset lesson progress maupun evaluasi pembelajaran yang telah selesai; peserta tidak mengulang syarat tersebut untuk resubmission (K-20, K-21, K-23, K-42).
 
 - Sumber: ATR §2.1 REVISION_REQUESTED ke SUBMITTED
 - Tabel: `submissions`, `project_progress`
@@ -901,9 +932,9 @@ Dari REVISION_REQUESTED peserta mengirim ulang: attempt_no bertambah 1, status k
 - Fase: MVP
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 
-#### FR-MEN-009: Jatah tambahan di REVISION_LIMIT
+#### FR-MEN-009: Jatah tambahan legacy di REVISION_LIMIT (nonaktif)
 
-Dari REVISION_LIMIT, mentor atau admin dapat memberi jatah tambahan (default +2, system_settings review.extra_attempts_default) dengan menaikkan max_attempts; project kembali REVISION_REQUESTED. Alasan dan jumlah dicatat.
+Alur bisnis tidak memberi jatah tambahan dari `REVISION_LIMIT`: submission unlimited tidak memakai REVISION_LIMIT sebagai batas attempt. Nilai status schema tetap dipertahankan demi kompatibilitas historis, tetapi bukan izin untuk menaikkan cap atau mengubah kebijakan K-20/K-42. Keberadaan dan tujuan setting legacy masih menunggu keputusan owner P6.
 
 - Sumber: ATR §2.1, §9 keputusan 2; REL T14; SEED review.extra_attempts_default
 - Tabel: `project_progress`, `status_history`, `system_settings`
@@ -913,7 +944,7 @@ Dari REVISION_LIMIT, mentor atau admin dapat memberi jatah tambahan (default +2,
 
 #### FR-MEN-010: APPROVED terkunci dan dibuka kembali oleh admin
 
-Project APPROVED terkunci: pengiriman tersimpan sebagai bukti dan tidak dapat dihapus atau diganti peserta. Hanya admin yang dapat membuka kembali (APPROVED ke REVISION_REQUESTED) dengan alasan wajib yang masuk audit_logs.
+Project APPROVED terkunci terhadap perubahan oleh peserta dan mentor; tidak ada submission baru setelah APPROVED menurut K-21. Apakah Admin dapat membuka kembali project APPROVED dalam kondisi khusus, serta konsekuensi statusnya, tetap terbuka pada P3. Tidak ada hak reopen yang disimpulkan dari kewenangan reassignment.
 
 - Sumber: ATR §2.1 APPROVED ke REVISION_REQUESTED; REL T14
 - Tabel: `project_progress`, `audit_logs`, `status_history`
@@ -924,7 +955,7 @@ Project APPROVED terkunci: pengiriman tersimpan sebagai bukti dan tidak dapat di
 
 #### FR-MEN-011: Koreksi review FINAL
 
-Review FINAL dapat digantikan lewat status SUPERSEDED hanya oleh admin, hanya pada submission terbaru, dan sertifikat harus dicabut lebih dulu bila hasil lama APPROVED. Riwayat review lama tetap ada.
+Dalam alur reassignment, hanya review DRAFT milik mentor lama yang menjadi SUPERSEDED; review FINAL tidak disupersede oleh reassignment dan submission REVIEWED tidak dialihkan. Apakah Admin dapat melakukan koreksi/supersede FINAL secara terpisah dalam kondisi khusus tetap terbuka pada P3. Status SUPERSEDED tetap terpisah dari verdict APPROVED/REVISION (K-24).
 
 - Sumber: REL T13; DDL 0005 reviews
 - Tabel: `reviews`, `certificates`, `audit_logs`
@@ -934,7 +965,7 @@ Review FINAL dapat digantikan lewat status SUPERSEDED hanya oleh admin, hanya pa
 
 #### FR-MEN-012: Penanda terlambat, pengingat, dan eskalasi SLA
 
-Submission yang melewati 3 hari kerja ditandai terlambat (penanda turunan, bukan status). Pengingat ke mentor dikirim pada hari ke-2 dan eskalasi ke admin setelah 5 hari kerja. Pengingat dan eskalasi terkirim tepat sekali. Dibutuhkan penjadwal berkala.
+Indikator overdue dihitung dinamis saat data dibaca dari `submitted_at` selama submission masih SUBMITTED. Perhitungan memakai Senin–Jumat WIB, tanpa kalender hari libur, mengecualikan tanggal pengiriman, dan mulai overdue pukul 00:00 WIB pada hari kerja ke-(N+1); pengiriman akhir pekan mulai dihitung Senin. SLA berhenti saat status menjadi IN_REVIEW. Nilai awal N=5 hari kerja bersifat provisional dan dibaca dari konfigurasi. Indikator ini tidak memerlukan scheduler dan `review_assignments.due_at` bukan sumber kebenarannya. Reminder/escalation tetap menunggu keputusan P7; FR-MEN-017 tentang peserta tidak aktif setelah revisi adalah alur terpisah (K-25, K-26).
 
 - Sumber: REV §3.3, §4.1, §7.4; ATR §2.1; REL T26; SEED review.sla_working_days, review.escalate_working_days
 - Tabel: `review_assignments`, `submissions`, `notifications`, `audit_logs`
@@ -945,7 +976,7 @@ Submission yang melewati 3 hari kerja ditandai terlambat (penanda turunan, bukan
 
 #### FR-MEN-013: Pengalihan submission ke mentor lain
 
-Admin dapat mengalihkan submission ke mentor lain: assignment lama menjadi REASSIGNED, assignment baru ACTIVE untuk mentor VERIFIED, dan status submission kembali SUBMITTED.
+Admin hanya dapat mengalihkan assignment ke mentor valid lain; Admin tidak pernah menjadi penilai. Assignment lama ditutup sebagai REASSIGNED sebelum assignment baru ACTIVE dibuat dalam satu transaksi. Status submission/project tidak berubah saat reassignment, termasuk status IN_REVIEW; submission REVIEWED tidak dapat dialihkan. Review DRAFT mentor lama menjadi SUPERSEDED. Jika tidak ada mentor tersedia, submission menunggu dan umur SLA tetap dihitung (K-24).
 
 - Sumber: REV §3.3 Mentor tidak merespons; ATR §2.1; SIT Pantau Review
 - Tabel: `review_assignments`, `submissions`, `audit_logs`
@@ -992,9 +1023,9 @@ Pengingat email dikirim ke peserta bila 14 hari tidak ada tindakan setelah revis
 
 ### 9.8 CLS: Kelas dan Konten Mentor
 
-#### FR-CLS-001: Siklus status kelas
+#### FR-CLS-001: Siklus status kelas dan version
 
-Status kelas: DRAFT, PENDING_MODERATION, PUBLISHED, REJECTED, ARCHIVED. Transisi sah: DRAFT ke PENDING_MODERATION, PENDING_MODERATION ke PUBLISHED atau REJECTED, REJECTED ke DRAFT, PUBLISHED ke ARCHIVED. Hanya kelas PUBLISHED yang dapat dipilih peserta. Setiap transisi dicatat di status_history.
+Status kelas existing: DRAFT, PENDING_MODERATION, PUBLISHED, REJECTED, ARCHIVED. Curriculum Version target memiliki lifecycle version tersendiri; class terikat pada satu version dan publication class/version berjalan atomik. Hanya pasangan class/version PUBLISHED yang dipakai untuk enrollment baru. Version dan konten PUBLISHED immutable; akses historis mengikuti aturan FR-LRN-008 (K-01, K-10, K-32, K-34, K-39).
 
 - Sumber: ATR §2.2 Class; REL T05, T21; DDL 0003 classes
 - Tabel: `classes`, `status_history`
@@ -1004,7 +1035,7 @@ Status kelas: DRAFT, PENDING_MODERATION, PUBLISHED, REJECTED, ARCHIVED. Transisi
 
 #### FR-CLS-002: Mentor membuat kelas
 
-Mentor VERIFIED membuat kelas DRAFT untuk sebuah career path. Pemilik kelas harus punya mentor_profiles dan lolos pemeriksaan kelayakan mentor saat aksi.
+Mentor VERIFIED sebagai author menyusun class delivery untuk satu Curriculum Version DRAFT dan pemilik class harus mentor nyata yang memenuhi pemeriksaan kelayakan saat aksi. Class/version harus konsisten dengan Career Path induk; class harus memiliki owner mentor sebelum publish. Identitas author dibedakan dari reviewer/approver dan disimpan dalam rancangan moderasi terpisah; field author tersebut belum tersedia pada schema saat ini (K-27–K-29, K-39).
 
 - Sumber: REV §3.2 Flow Mentor langkah 3; SIT Kelas; REL T02
 - Tabel: `classes`, `mentor_profiles`
@@ -1012,9 +1043,9 @@ Mentor VERIFIED membuat kelas DRAFT untuk sebuah career path. Pemilik kelas haru
 - Fase: MVP
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 
-#### FR-CLS-003: Satu kelas PUBLISHED per career path
+#### FR-CLS-003: Publikasi version dan class per Program
 
-Pada MVP tiap career path punya tepat satu kelas utama berstatus PUBLISHED. Mentor lain yang membuat kelas untuk path yang sudah punya kelas utama hanya dapat menyimpannya sebagai DRAFT. Admin dapat mengganti kelas utama: kelas lama ARCHIVED dan kelas baru PUBLISHED dalam satu transaksi, peserta yang berjalan tetap di kelas lama.
+Satu Career Path dapat memiliki beberapa Program. Pada satu waktu, maksimal satu Curriculum Version per Program berstatus PUBLISHED dan maksimal satu class berpasangan dengannya. Class PUBLISHED terikat ke tepat satu version; tidak ada aturan satu class PUBLISHED untuk seluruh Career Path. Pergantian version mengarsipkan version lama lalu menerbitkan version/class baru dalam satu transaksi setelah baris Program dikunci; enrollment lama tetap pada class/version awal. Constraint version-per-Program dan class-per-version memiliki cakupan berbeda dan saling melengkapi (K-32, K-34, K-39).
 
 - Sumber: ATR §3 R3.1, R3.2; REL T22; DDL 0003 classes
 - Tabel: `classes`, `enrollments`
@@ -1023,9 +1054,9 @@ Pada MVP tiap career path punya tepat satu kelas utama berstatus PUBLISHED. Ment
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
 - Keputusan terkait: OD-20
 
-#### FR-CLS-004: Penyusunan modul, materi, quiz, project, dan rubrik
+#### FR-CLS-004: Struktur kurikulum Program dan konten
 
-Dalam kelas, mentor menyusun modul berurutan (position). Satu modul mengajarkan tepat satu skill utama yang terdaftar di path kelas itu; satu skill aktif hanya dipetakan ke satu modul per kelas; satu modul punya minimal 1 materi, tepat 1 quiz dan 1 project dengan rubrik (kriteria dan bobot total 100; default 30/40/15/15).
+Struktur konten mengikuti Career Path → Program → Curriculum Version → Module → Lesson. Setiap class mengikat satu version; Module dimiliki version, bukan langsung class. Module dan Lesson mengikuti `position`. `primary_skill_id` harus terhubung ke `path_skills` pada Career Path yang sama dan skill yang sama boleh dipakai beberapa Module. Baseline perencanaan adalah 10 Program/50 Module/250 Lesson/10 Final Project (5 Module per Program), bukan constraint jumlah konten atau bukti konten tersedia. Setiap Program memiliki satu Final Project pada Module 05; Program 01 bernama “Responsive Website”. Project tambahan pada Module 01–04 belum diputuskan (P2). Detail rubric per Program belum tersedia; nilai bobot individual tidak dikarang (K-02, K-18, K-37, K-39, K-40).
 
 - Sumber: ATR §3; REV §7.4; SIT halaman Mentor Modul/Materi/Quiz/Project/Rubrik; REL T18
 - Tabel: `modules`, `materials`, `quizzes`, `quiz_questions`, `quiz_question_options`, `projects`, `rubrics`, `rubric_criteria`
@@ -1036,7 +1067,7 @@ Dalam kelas, mentor menyusun modul berurutan (position). Satu modul mengajarkan 
 
 #### FR-CLS-005: Syarat mengajukan moderasi
 
-Kelas hanya dapat diajukan (DRAFT ke PENDING_MODERATION) bila: setiap skill path punya modul aktif; tiap modul punya minimal 1 materi; quiz minimal 10 soal aktif dengan tepat satu opsi benar per soal; project punya rubrik aktif dengan total bobot 100; graf prasyarat tidak siklik.
+Class dapat diajukan ke moderasi jika memiliki owner mentor valid, required content sesuai struktur version, quiz yang dipakai memiliki bank soal valid, rubric untuk Final Project memenuhi struktur penilaian, dan graf prasyarat skill tidak siklik. Author, mentor reviewer independen, dan Admin approver adalah user berbeda; jika mentor reviewer independen tidak tersedia, tahap itu dapat dilewati dan skip dicatat, lalu Admin melakukan pemeriksaan penuh. Detail rekaman tahap author/reviewer/approver memerlukan perubahan desain karena `class_moderations` saat ini hanya merepresentasikan satu tahap Admin (K-27–K-29). Validasi completion criteria pada publication diatur terpisah pada FR-CLS-010.
 
 - Sumber: ATR §3 R3.3; REL T18
 - Tabel: `classes`, `modules`, `materials`, `quizzes`, `quiz_questions`, `quiz_question_options`, `rubrics`, `rubric_criteria`, `skill_prerequisites`
@@ -1046,7 +1077,7 @@ Kelas hanya dapat diajukan (DRAFT ke PENDING_MODERATION) bila: setiap skill path
 
 #### FR-CLS-006: Moderasi kelas oleh admin
 
-Admin menyetujui atau menolak kelas berstatus PENDING_MODERATION lewat class_moderations (decision APPROVED atau REJECTED; penolakan wajib notes). Perubahan classes.status dan class_moderations.decision terjadi dalam satu transaksi. Hanya satu moderasi PENDING per kelas.
+Admin adalah approver akhir dan menyetujui/menolak class yang menunggu moderasi; penolakan memerlukan alasan. Author tidak boleh menjadi reviewer atau approver, reviewer harus mentor independen, dan approver harus Admin. Stage rekomendasi mentor dan approval Admin dicatat terpisah; schema saat ini hanya memiliki satu rekaman moderasi dan belum dapat merekam semua tahap. Publication Curriculum Version/class tetap melalui transaksi atomik FR-CLS-003, bukan hanya perubahan status class (K-28, K-29, K-34).
 
 - Sumber: REV §3.2 Flow Mentor langkah 4; SIT Moderasi Kelas; REL T21; DDL 0003 class_moderations
 - Tabel: `class_moderations`, `classes`, `status_history`
@@ -1056,7 +1087,7 @@ Admin menyetujui atau menolak kelas berstatus PENDING_MODERATION lewat class_mod
 
 #### FR-CLS-007: Edit kelas setelah PUBLISHED
 
-Perubahan rutin pada kelas PUBLISHED langsung berlaku; perubahan substantif mengembalikan kelas ke PENDING_MODERATION. Admin tidak mempublikasikan kelas lain di path itu selama revisi.
+Curriculum Version dan konten PUBLISHED immutable. Koreksi atau perubahan konten diterbitkan sebagai Curriculum Version baru melalui moderasi dan publication gate yang berlaku; konten versi lama tidak diedit agar enrollment historis tetap konsisten. Perubahan draft boleh dilakukan sebelum publication. (K-01, K-10)
 
 - Sumber: REL T21 (keputusan domain D)
 - Tabel: `classes`, `class_moderations`
@@ -1083,6 +1114,16 @@ Dashboard /mentor menampilkan submission menunggu review beserta sisa waktu SLA,
 - Tabel: `review_assignments`, `submissions`, `classes`, `enrollments`, `system_settings`
 - Fase: MVP
 - Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
+
+#### FR-CLS-010: Completion criteria sebagai publication gate Lesson
+
+Sebelum Curriculum Version dipublikasikan, setiap required Lesson di dalam version harus memiliki completion criteria terstruktur yang dapat divalidasi server. Pemeriksaan dilakukan server pada proses publication. Jika ada criteria yang tidak tersedia atau tidak valid, publication ditolak dan Curriculum Version tetap DRAFT. Aturan ini berlaku bagi seluruh Program; K-12 tetap mengatur penyelesaian Lesson, sedangkan K-04 hanya mengatur urutan `position`. Requirement ini tidak menetapkan format/schema criteria, jenis criteria per Lesson, kolom database, atau status baru. Judul dan urutan 25 Lesson Program 01 saja tidak memenuhi gate ini (K-04, K-12, K-41).
+
+- Sumber: Decision Log K-41; Stage 15.3 Final Consistency Audit; Program 01 Curriculum
+- Tabel: target Curriculum Version, Module, dan Lesson; entitas lesson/version belum tersedia pada migration/schema contract saat Stage 5 Audit
+- Invarian: publication validation server-side
+- Fase: MVP
+- Status: requirement baru; schema/API belum tersedia dan belum diimplementasikan
 
 ### 9.9 ACH: Achievement
 
@@ -1221,7 +1262,7 @@ Penerbitan ulang hanya untuk alasan ISSUED_IN_ERROR atau DATA_CORRECTION. Urutan
 
 #### FR-CERT-007: Plagiarisme atau pelanggaran
 
-Pada pencabutan karena plagiarisme atau pelanggaran tidak ada penerbitan ulang otomatis. Project terkait dibuka kembali (APPROVED ke REVISION_REQUESTED) dan peserta harus memenuhi syarat lagi.
+Pada pencabutan karena plagiarisme atau pelanggaran tidak ada penerbitan ulang sertifikat otomatis. Project reopen atau perubahan status menjadi REVISION_REQUESTED belum diputuskan (P3); tidak ada reopen otomatis yang diasumsikan.
 
 - Sumber: ATR §7 Plagiarisme atau pelanggaran; REV §3.3
 - Tabel: `certificates`, `project_progress`, `audit_logs`
@@ -1311,14 +1352,14 @@ Admin mengelola 36 pernyataan RIASEC dan bank soal assessment per skill dengan b
 
 #### FR-ADM-007: Pengaturan sistem
 
-Admin mengubah nilai system_settings: quiz.pass_percent, quiz.max_attempts_per_day, review.approve_score, review.max_revisions, review.extra_attempts_default, review.sla_working_days, review.escalate_working_days, assessment.retake_cooldown_days, upload.max_mb. Setiap perubahan mengisi updated_by dan masuk audit_logs.
+Admin mengelola setting yang disetujui dan mencatat perubahan di audit_logs. Nilai quiz mengikuti konfigurasi per quiz dan snapshot attempt (K-17); setting limit harian quiz, cap/revisi submission, dan nilai SLA legacy bukan aturan aktif tanpa keputusan P6. SLA overdue menggunakan K-25/K-26; kebijakan reminder/escalation tetap P7.
 
 - Sumber: SIT Pengaturan Sistem; SEED 0007; REL T25
 - Tabel: `system_settings`, `audit_logs`
 - Invarian: T25
 - Fase: MVP
-- Status: Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4
-- Keputusan terkait: OD-12
+- Status: Skema ada; aplikasi: belum diaudit per requirement; lihat section 1.4
+- Keputusan terkait: P6
 
 #### FR-ADM-008: Audit log
 
@@ -1420,14 +1461,14 @@ Sistem mengirim email transaksional untuk: verifikasi email, reset password, pro
 
 | Parameter | Nilai | Disimpan di | Sumber |
 |---|---|---|---|
-| Nilai lulus quiz | 70 persen | system_settings quiz.pass_percent; quizzes.pass_percent; quiz_attempts.pass_percent (salinan) | REV §7.3; SEED |
-| Percobaan quiz per hari | 3 (hari WIB) | quiz.max_attempts_per_day | REV §7.3; SEED |
-| Skor approve review | 75 | review.approve_score; reviews.approve_threshold (salinan) | REV §7.4; SEED |
-| Batas revisi dan pengiriman | 3 revisi = 4 pengiriman | review.max_revisions; project_progress.max_attempts default 4 | REV §7.4; SEED; DDL |
-| Jatah tambahan REVISION_LIMIT | +2 | review.extra_attempts_default | ATR §2.1; SEED |
-| SLA review | 3 hari kerja | review.sla_working_days; review_assignments.due_at | REV §7.4; SEED |
-| Eskalasi review | 5 hari kerja | review.escalate_working_days | REV §7.4; SEED |
-| Pengingat SLA ke mentor | hari ke-2 | tidak ada kunci pengaturan (OD-10) | REV §7.4 |
+| Nilai lulus quiz module | Mengikuti konfigurasi sampai SME menetapkan; nilai awal lama bukan keputusan final | `quizzes.pass_percent`; attempt menyimpan snapshot | K-17; nilai konfigurasi provisional |
+| Percobaan quiz module | Unlimited retake, tanpa cooldown; maksimal satu attempt aktif per enrollment/quiz | `quiz_attempts.open_key` pada schema yang diaudit; batas harian legacy tidak aktif sampai P6 | K-17, P6 |
+| Passing score Final Project | 75/100; APPROVED membutuhkan total >=75.00 dan semua mandatory minimum terpenuhi | `approve_threshold`/rubric version target | K-36, K-37 |
+| Batas bisnis submission | Tidak terbatas; NULL berarti unlimited | Target `project_progress.max_attempts` nullable, tanpa default 4 | K-20, K-42; migration aktual masih default 4 |
+| Jatah tambahan REVISION_LIMIT | Tidak digunakan dalam kebijakan unlimited; keberadaan setting legacy masih menunggu P6 | `review.extra_attempts_default` adalah fakta setting lama | K-20, P6 |
+| SLA respons penilai | Aturan hitung final; target awal N=5 hari kerja provisional | Konfigurasi N; `due_at` bukan sumber SLA | K-25, K-26 |
+| Reminder/escalation review | Belum diputuskan; SLA dinamis tidak memerlukan scheduler | Setting legacy perlu ditinjau setelah P7 | P7 |
+| Refleksi Lesson | Nilai awal 20–2.000 karakter, provisional; trim lalu validasi konfigurasi | Konfigurasi, bukan hardcode | K-13 |
 | Pengingat peserta tidak aktif | 14 hari | tidak ada penyimpanan (GAP-06) | ATR §2.1 |
 | Jeda ulang assessment | 7 hari per career path | assessment.retake_cooldown_days | REV §3.3; SEED |
 | Ukuran file maksimal | 10 MB | upload.max_mb | REV §9; SEED |
@@ -1438,9 +1479,9 @@ Sistem mengirim email transaksional untuk: verifikasi email, reset password, pro
 | Target dan bobot default | CORE target 2 bobot 2; SUPPORT target 1 bobot 1 | path_skills.target_level, weight | REV §7.2 |
 | Bank soal skill | minimal 8 soal aktif per skill; soal per attempt: OD-05 | skill_questions; skill_assessment_attempts.questions_per_skill | REV §7.2; REL T19 |
 | Quiz | minimal 10 soal aktif; soal per attempt: OD-13 | quiz_questions; quizzes.questions_per_attempt | ATR §3; REL T18 |
-| Rubrik | bobot total 100; default 30/40/15/15; skor per kriteria 0 sampai 100 | rubric_criteria.weight_percent; review_scores.score | REV §7.4; REL T18 |
+| Rubrik Final Project | Total weight tepat 100%; tiap criterion >0–100; mandatory memiliki minimum 1–100; weighted score ROUND_HALF_UP dua desimal; bobot per Program belum ditetapkan | Rubric version dan criterion; target schema/API memerlukan rancangan | K-37 |
 | ID sertifikat | BK-TAHUN-XXXXXX (6 karakter acak) | certificates.certificate_code | REV §7.5 |
-| Jumlah modul MVP | 15 atau 16 (OD-01) | - | REV §8; ATR §3 |
+| Baseline kurikulum | 3 Career Path, 10 Program, 50 Module, 250 Lesson, 10 Final Project; target perencanaan, bukan constraint atau MVP rollout | Katalog/perencanaan | K-02; rollout tetap P8 |
 
 ### 11.2 State machine (nilai status persis seperti DDL)
 
@@ -1452,36 +1493,36 @@ Transisi di luar tabel ditolak server. Setiap transisi penting dicatat di `statu
 | mentor_profiles.verification_status | PENDING, VERIFIED, REJECTED | PENDING ke VERIFIED atau REJECTED (admin). REJECTED ke PENDING (pengajuan ulang) belum tertulis di skema (OD-03) | ATR §2.2; DDL 0001 |
 | classes.status | DRAFT, PENDING_MODERATION, PUBLISHED, REJECTED, ARCHIVED | DRAFT ke PENDING_MODERATION; PENDING_MODERATION ke PUBLISHED atau REJECTED; REJECTED ke DRAFT; PUBLISHED ke ARCHIVED; perubahan substantif PUBLISHED ke PENDING_MODERATION | ATR §2.2; REL T21; DDL 0003 |
 | class_moderations.decision | PENDING, APPROVED, REJECTED | PENDING ke APPROVED atau REJECTED (REJECTED wajib notes) | DDL 0003 |
-| enrollments.status | ACTIVE, COMPLETED, ARCHIVED | ACTIVE ke COMPLETED; ACTIVE dan ARCHIVED saling berpindah (ganti path) | ATR §2.2; DDL 0004 |
+| enrollments.status | ACTIVE, COMPLETED, ARCHIVED | ARCHIVED final; tidak diaktifkan kembali. Transisi dan prasyarat enrollment COMPLETED tidak menyimpulkan Program completion atau certificate eligibility (K-09, P5). | K-06, K-09; DDL 0004 |
 | roadmaps.status | ACTIVE, ARCHIVED | ACTIVE ke ARCHIVED saat assessment diulang atau path diganti | ATR §2.2; DDL 0004 |
 | discovery_attempts.status dan skill_assessment_attempts.status | IN_PROGRESS, COMPLETED | IN_PROGRESS ke COMPLETED setelah semua jawaban terisi | ATR §2.2; DDL 0004 |
-| module_progress.status | LOCKED, AVAILABLE, IN_PROGRESS, COMPLETED (+ is_mastered) | LOCKED ke AVAILABLE (prasyarat COMPLETED atau mastered); AVAILABLE ke IN_PROGRESS (materi pertama dibuka); IN_PROGRESS ke COMPLETED (materi selesai, quiz PASSED, project APPROVED) | ATR §2.2; DDL 0005 |
+| module_progress.status | LOCKED, AVAILABLE, IN_PROGRESS, COMPLETED (+ mastery evidence) | Module COMPLETED diturunkan server setelah seluruh required Lesson dan evaluasi wajib selesai; Module 05 hanya menambah syarat Project APPROVED bila ditetapkan sebagai completion requirement (P1). | K-11, K-15 |
 | quiz_attempts.status | IN_PROGRESS, PASSED, FAILED | IN_PROGRESS ke PASSED (skor >= pass_percent) atau FAILED; waktu habis dinilai otomatis (timed_out) | ATR §2.2; DDL 0005 |
-| project_progress.status | LOCKED, AVAILABLE, SUBMITTED, IN_REVIEW, REVISION_REQUESTED, APPROVED, REVISION_LIMIT | LOCKED ke AVAILABLE; AVAILABLE ke SUBMITTED; SUBMITTED ke IN_REVIEW; IN_REVIEW ke APPROVED, REVISION_REQUESTED, atau REVISION_LIMIT; REVISION_REQUESTED ke SUBMITTED; REVISION_LIMIT ke REVISION_REQUESTED (jatah tambahan); APPROVED ke REVISION_REQUESTED (admin saja) | ATR §2.1; DDL 0005 |
-| submissions.status | SUBMITTED, IN_REVIEW, REVIEWED | SUBMITTED ke IN_REVIEW ke REVIEWED; pengalihan mentor mengembalikan ke SUBMITTED | DDL 0005; ATR §2.1 |
+| project_progress.status | Existing enum includes LOCKED, AVAILABLE, SUBMITTED, IN_REVIEW, REVISION_REQUESTED, APPROVED, REVISION_LIMIT | Lifecycle submission/review mengikuti K-20–K-24; REVISION_LIMIT tetap enum historis tetapi bukan batas bisnis aktif; approval melarang submission baru. Admin reopen masih P3. | K-20–K-24; DDL 0005 |
+| submissions.status | SUBMITTED, IN_REVIEW, REVIEWED | SUBMITTED ke IN_REVIEW ke REVIEWED; reassignment tidak mengubah status submission/project. | K-22, K-23, K-24; DDL 0005 |
 | review_assignments.status | ACTIVE, COMPLETED, REASSIGNED | ACTIVE ke COMPLETED (review final) atau REASSIGNED (dialihkan) | DDL 0005 |
-| reviews.status | DRAFT, FINAL, SUPERSEDED | DRAFT ke FINAL; FINAL ke SUPERSEDED (koreksi admin) | REL T12, T13; DDL 0005 |
+| reviews.status | DRAFT, FINAL, SUPERSEDED | DRAFT dapat menjadi SUPERSEDED pada reassignment; FINAL tidak disupersede oleh workflow reassignment. Koreksi Admin khusus tetap P3. | K-24, P3; DDL 0005 |
 | certificates.status | ISSUED, REVOKED | ISSUED ke REVOKED (admin); tidak ada penghapusan; penerbitan ulang membuat baris baru | ATR §7; DDL 0006 |
 
 ### 11.3 Algoritma yang dikunci
 
 **Career Discovery (REV §7.1; ATR §5; diverifikasi dengan hitungan ulang pada contoh ATR §5.4):**
 
-1. 36 pernyataan, 6 per dimensi R, I, A, S, E, C; jawaban 1 sampai 5; hasil hanya dihitung bila ke-36 terjawab.
+1. 36 pernyataan, 6 per dimensi
 2. Skor dimensi = jumlah 6 jawaban (6 sampai 30); u = (skor - 6) / 24.
 3. Profil path: bobot 0 sampai 5; p = bobot / 5.
 4. r = korelasi Pearson antara vektor u dan vektor p (6 dimensi); kecocokan = (r + 1) / 2 x 100.
 5. Simpan maksimal 3 teratas dengan rank_no, correlation, match_percent, profile_version. Bila varians u atau p nol, korelasi tidak terdefinisi dan tidak ada rekomendasi.
 
-**Skill gap dan roadmap (REV §7.2; ATR §4):** level efektif lalu gap = max(target - level efektif, 0); prioritas = gap x bobot; modul gap 0 mastered; urutan = prasyarat (topologis), lalu prioritas tertinggi, lalu `modules.position`.
+**Skill gap dan roadmap (K-11, K-16):** level efektif menggabungkan assessment dan bukti Module COMPLETED hanya dalam Career Path yang sama; gap = max(target - level efektif, 0), priority = gap x weight. Gap 0 tidak mengatur `is_mastered` otomatis. Program roadmap mengikuti `modules.position` dan membuka Module N+1 setelah N COMPLETED. Urutan roadmap Career Path legacy tetap dipertahankan.
 
-**Review project (REV §7.4; ATR §2.1):** skor 0 sampai 100 per kriteria; total tertimbang dengan bobot rubrik; APPROVED bila total >= 75; batas 4 pengiriman; SLA 3 hari kerja WIB, pengingat hari ke-2, eskalasi hari kerja ke-5.
+**Review project (K-20 to K-25, K-36 to K-38):** setiap kriteria dinilai 0-100; rubric weight total 100%; seluruh mandatory minimum wajib dipenuhi; total tertimbang dibulatkan ROUND_HALF_UP ke 2 desimal; APPROVED bila skor final >=75.00 dan seluruh mandatory minimum terpenuhi. Submission tidak dibatasi secara bisnis (nullable cap NULL), tanpa deadline. SLA overdue dihitung saat dibaca dari submitted_at: Senin-Jumat WIB, tanpa kalender libur, tanggal submit dikecualikan, overdue mulai pukul 00:00 hari kerja ke-(N+1), berhenti saat IN_REVIEW; N awal 5 hari provisional. Reminder/escalation menunggu P7; scheduler bukan syarat menghitung SLA.
 
 ### 11.4 Aturan relasi Career Path, Class, Module (ATR §3)
 
 | Kode | Aturan | Dijaga oleh |
 |---|---|---|
-| R3.1 | Satu career path punya tepat satu kelas utama PUBLISHED | UNIQUE `published_path_key` (DB) + T22 |
+| R3.1 | Satu Program memiliki paling banyak satu CurriculumVersion berstatus PUBLISHED; setiap version memiliki tepat satu class PUBLISHED | Constraint/indeks target per Program dan per version; transaksi publikasi mengarsipkan versi sebelumnya terlebih dahulu (K-32, K-34) |
 | R3.2 | Mentor lain hanya dapat menyimpan DRAFT; admin mengganti kelas utama; peserta berjalan tetap di kelas lama | T22 |
 | R3.3 | Kelas tidak boleh terbit sebelum setiap skill punya modul, modul lengkap, dan graf prasyarat tidak siklik | T18, T20 |
 | R3.4 | Konten yang sudah dipakai tidak dihapus, hanya diarsipkan; perubahan berlaku untuk pemakaian baru | FK RESTRICT + T17 |
@@ -1497,11 +1538,11 @@ Struktur data adalah milik DDL dan kontrak; PRD hanya memetakan kebutuhan ke tab
 
 | Ukuran | Nilai |
 |---|---|
-| Tabel domain | 51 (A 11, B 8, C 9, D 10, E 9, F 4); tabel runner `schema_migrations` di luar 51 |
-| Foreign key | 84 (29 komposit, 42 bertanda app_guard), semua RESTRICT |
-| UNIQUE | 62 (46 biasa, 16 pada kolom generated) |
-| CHECK | 12 |
-| Mesin | InnoDB, MySQL 8.4.3 |
+| Tabel domain | 53; migration ledger dicatat terpisah dari tabel domain (Stage 5 Audit). |
+| Foreign key | 90 (Stage 5 Audit). |
+| UNIQUE | 64 (Stage 5 Audit). |
+| CHECK | 12 (Stage 5 Audit). |
+| Mesin | InnoDB, MySQL 8.4.3; schema sesuai contract, test suite tidak dijalankan (Stage 5 Audit). |
 
 ### 12.2 Tabel ke requirement
 
@@ -1532,7 +1573,7 @@ Struktur data adalah milik DDL dan kontrak; PRD hanya memetakan kebutuhan ke tab
 | C | skill_assessment_attempts | FR-CD-014, FR-SA-004, FR-SA-005, FR-SA-008, FR-LRN-003 |
 | C | skill_assessment_answers | FR-SA-004, FR-SA-005 |
 | C | skill_assessment_results | FR-SA-005, FR-SA-006, FR-SA-009, FR-SA-010 |
-| C | enrollments | FR-CD-011, FR-CD-014, FR-LRN-001, FR-LRN-002, FR-LRN-013, FR-LRN-015, FR-LRN-016, FR-MEN-015, FR-CLS-003, FR-CLS-009, FR-CERT-001, FR-CERT-004, FR-CERT-008, FR-ADM-001 |
+| C | enrollments | FR-CD-011, FR-CD-014, FR-LRN-001, FR-LRN-002, FR-LRN-013, FR-LRN-015, FR-LRN-016, FR-LRN-017, FR-MEN-015, FR-CLS-003, FR-CLS-009, FR-CERT-001, FR-CERT-004, FR-CERT-008, FR-ADM-001 |
 | C | roadmaps | FR-SA-007, FR-SA-008, FR-SA-010, FR-LRN-003, FR-LRN-015 |
 | C | roadmap_items | FR-SA-007, FR-SA-009, FR-LRN-003, FR-LRN-004, FR-LRN-005, FR-LRN-006, FR-LRN-014 |
 | D | classes | FR-CD-012, FR-LRN-001, FR-MEN-004, FR-CLS-001, FR-CLS-002, FR-CLS-003, FR-CLS-005, FR-CLS-006, FR-CLS-007, FR-CLS-009, FR-CERT-001, FR-CERT-004 |
@@ -1561,7 +1602,7 @@ Struktur data adalah milik DDL dan kontrak; PRD hanya memetakan kebutuhan ke tab
 
 ### 12.3 Register invarian T01 sampai T31 ke requirement
 
-Constraint database tidak menggantikan tes aplikasi: 42 dari 84 FK dan beberapa aturan non-relasi hanya terjamin bila tes T lulus (tests/integration/README.md).
+Constraint database tidak menggantikan tes aplikasi. Stage 5 memverifikasi schema, tetapi tidak menjalankan test suite; bukti pengujian T01-T31 belum tersedia dan tidak boleh dianggap lulus.
 
 | Kode | Topik (T-REG) | Penjaga | Requirement terkait |
 |---|---|---|---|
@@ -1590,7 +1631,7 @@ Constraint database tidak menggantikan tes aplikasi: 42 dari 84 FK dan beberapa 
 | T23 | Achievement | Transaksi | FR-ACH-002, FR-ACH-003, FR-ACH-005 |
 | T24 | Penghapusan akun | Transaksi | FR-AUTH-013, FR-CERT-004, FR-CERT-009 |
 | T25 | Log append-only | Konfigurasi | FR-MEN-010, FR-ADM-002, FR-ADM-007, FR-ADM-008 |
-| T26 | SLA dan penjadwal | Scheduler | FR-MEN-004, FR-MEN-012 |
+| T26 | SLA dan respons penilai | Perhitungan dinamis saat dibaca; tidak memerlukan scheduler untuk overdue | FR-MEN-004, FR-MEN-012 |
 | T27 | Urutan kunci transaksi | Transaksi | (tidak dirujuk FR) |
 | T28 | Selesai attempt | Transaksi | FR-CD-004, FR-SA-005, FR-LRN-011 |
 | T29 | Ganti career path | Transaksi | FR-LRN-001, FR-LRN-002 |
@@ -1605,7 +1646,7 @@ Rentang numerik (GAP-09), aturan lintas tabel T01 sampai T31, dan sebagian atura
 
 | ID | Gap | Sumber | Requirement terdampak | Catatan |
 |---|---|---|---|---|
-| GAP-01 | review_assignments hanya punya due_at. T26 menyebut escalate_at dan reminder_sent_at; keduanya tidak ada di DDL. | DDL 0005; REL T26 | FR-MEN-012 | Perlu keputusan: kolom baru lewat migration baru, atau penanda lain. PRD tidak menambah kolom. |
+| GAP-01 | review_assignments hanya punya due_at. K-25 menetapkan overdue dihitung dinamis saat dibaca; due_at bukan sumber SLA dan overdue tidak memerlukan scheduler. Reminder/escalation serta idempotency pengirimannya masih menunggu P7. | DDL 0005; K-25; P7 | FR-MEN-012 | Perubahan schema hanya dipertimbangkan bila keputusan P7 memerlukan penyimpanan state reminder; perhitungan overdue tidak perlu schema baru. |
 | GAP-02 | audit_logs.actor_id NOT NULL, sedangkan penjadwal dan pencatatan login (REL §8) bertindak tanpa admin. | DDL 0001; REL §8 | FR-ADM-008 | Keputusan: pelaku sistem (OD-23). |
 | GAP-03 | Tidak ada penyimpanan preferensi notifikasi email. | SIT Pengaturan; DDL | FR-AUTH-012, FR-NOTIF-002 | Keputusan skema (OD-24). |
 | GAP-04 | Tidak ada spesifikasi dan penyimpanan ekspor data akun. | SIT Pengaturan; REV §9 hak akses data | FR-AUTH-012 | Keputusan cakupan (OD-24). |
@@ -1615,6 +1656,21 @@ Rentang numerik (GAP-09), aturan lintas tabel T01 sampai T31, dan sebagian atura
 | GAP-08 | Seed konten belum ada: tiga career path, skill, pemetaan, 36 pernyataan, bank soal, modul, materi, quiz, project, rubrik, matriks RIASEC. Migration 0007 hanya memuat 9 pengaturan dan 8 badge. | SEED 0007; REV §8 | FR-CD-001, FR-CD-013, FR-SA-003 | Pekerjaan konten (REV §12 butir 3: pembuat konten belum ditetapkan). |
 | GAP-09 | Rentang numerik tidak dijaga CHECK DB (bobot RIASEC 0 sampai 5, target_level dan level 0 sampai 3, total weight_percent 100, jumlah soal minimal). Dijaga validasi aplikasi (T18, T19). | DDL 0002-0003; REL T18, T19 | FR-CD-005, FR-SA-001, FR-CLS-004 | Bukan cacat; wajib dites di aplikasi. |
 | GAP-10 | Tidak ada riwayat login; users.last_login_at hanya menyimpan login terakhir, sehingga "kembali dalam 30 hari setelah registrasi" hanya dapat dihitung tepat bila dievaluasi pada hari ke-30. | REL §8; DDL 0001; REV §10 | KPI-07 | Keputusan: evaluasi terjadwal pada hari ke-30 atau tabel riwayat. |
+
+
+### 12.6 Batas schema aktual dan target desain kurikulum
+
+Stage 5 Audit mengonfirmasi schema aktual (53 tabel domain, 90 FK, 64 UNIQUE, 12 CHECK) dan tidak menemukan row pada tabel e-learning yang diperiksa. Schema saat ini memiliki `career_paths`, `path_skills`, `classes`, `modules`, `enrollments`, `roadmaps`, `roadmap_items`, `module_progress`, `materials`, `material_progress`, `quizzes`, `quiz_attempts`, `projects`, dan entitas submission/review yang telah dipetakan pada Section 12.2. `classes` saat ini terkait langsung dengan satu Career Path dan unique generated key membatasi satu class PUBLISHED per path; ini berbeda dari target multi-Program K-32.
+
+| Area | Fakta schema saat ini | Target K-39 dan gap yang perlu desain |
+|---|---|---|
+| Career Path ke Program | Career Path dan skill tersedia; tidak ada record e-learning di tabel yang diperiksa. | Relasi CareerPath -> Program; program-specific enrollment (K-08). |
+| Program dan version publikasi | `classes` saat ini langsung berelasi ke Career Path; belum mendukung target version/class publication per Program. | Program -> CurriculumVersion -> class; at most one version PUBLISHED per Program dan one class PUBLISHED per version (K-32, K-34). |
+| Module dan Lesson | `modules`/`materials` mendukung module/content lama; tidak ada entitas `lessons` atau lesson progress terstruktur. | Version -> Module -> Lesson; urutan position; completion criteria publication gate; progress lesson server-validated (K-04, K-12, K-39, K-41). |
+| Enrollment dan progress | Enrollment masih Career Path/class scoped; `module_progress` hanya mencatat module dan `material_progress` tidak menggantikan lesson progress. | Enrollment terkait Program/version/class, riwayat versi immutable, per-lesson progress, dan transaksi lesson/module completion (K-10, K-15, K-33). |
+| Refleksi dan Final Project | Tidak ada bukti row e-learning; refleksi lesson tidak memiliki entitas saat ini. | Refleksi peserta per enrollment/Lesson (K-13); satu Final Project pada Module 05 tiap Program dan Program01 berjudul Responsive Website (K-18, K-40). |
+
+Pemetaan ini menyatakan kebutuhan desain, bukan migration yang disetujui. Tidak ada nama kolom, constraint, migration, atau data baru yang ditetapkan pada Stage 15.5.
 
 ## 13. Kebutuhan nonfungsional
 
@@ -1753,85 +1809,90 @@ Kriteria direkonstruksi dari baseline v0.1.0 (tabel terstruktur, 241 baris). Tek
 | AC-SA-008.1 | FR-SA-008 | Mengulang pada hari ke-6 ditolak dan pada hari ke-7 diterima (batas dihitung dari assessment sebelumnya; titik acuan waktu lihat OD-10). |
 | AC-SA-008.2 | FR-SA-008 | Setelah ulang, roadmap lama menjadi ARCHIVED, roadmap baru ACTIVE, dan module_progress yang sudah COMPLETED tidak berubah. |
 | AC-SA-009.1 | FR-SA-009 | Contoh ATR §4.3 (Web Developer): JavaScript gap 1 prioritas 2; React gap 2 prioritas 4; REST API & DB gap 2 prioritas 4; Git gap 1 prioritas 1; Deployment gap 1 prioritas 1; HTML & CSS gap 0. |
-| AC-SA-009.2 | FR-SA-009 | Skill yang modulnya sudah COMPLETED di path lain menghasilkan gap 0 pada path baru. |
+| AC-SA-009.2 | FR-SA-009 | Module COMPLETED pada enrollment lain dalam Career Path yang sama dapat menjadi skill evidence; module pada Career Path lain tidak mengubah gap. |
 | AC-SA-010.1 | FR-SA-010 | Halaman menampilkan level, target, gap, dan prioritas untuk semua skill path aktif pengguna, urut menurun menurut prioritas. |
 
 ### 14.6 LRN
 
 | ID | Requirement | Kriteria |
 |---|---|---|
-| AC-LRN-001.1 | FR-LRN-001 | Mendaftar ke kelas DRAFT, PENDING_MODERATION, REJECTED, atau ARCHIVED ditolak. |
+| AC-LRN-001.1 | FR-LRN-001 | Enrollment baru hanya dibuat untuk pasangan Program dan CurriculumVersion/class yang PUBLISHED dan sesuai; status lain ditolak. |
 | AC-LRN-001.2 | FR-LRN-001 | Akun MENTOR atau ADMIN tidak dapat membuat enrollment (DB tidak menjaga ini, uji T05). |
-| AC-LRN-001.3 | FR-LRN-001 | Dua permintaan paralel dari satu pengguna: satu berhasil, satu gagal oleh UNIQUE active_user_key. |
+| AC-LRN-001.3 | FR-LRN-001 | Dua permintaan paralel untuk ACTIVE global: paling banyak satu enrollment ACTIVE; permintaan idempoten pada Program yang sama mengembalikan enrollment itu, sedangkan Program berbeda menerima 409. |
 | AC-LRN-002.1 | FR-LRN-002 | Setelah ganti path: tepat satu enrollment ACTIVE, enrollment lama ARCHIVED dengan module_progress utuh. |
 | AC-LRN-002.2 | FR-LRN-002 | Kegagalan di tengah transaksi tidak menyisakan dua enrollment ACTIVE maupun nol enrollment ACTIVE. |
-| AC-LRN-002.3 | FR-LRN-002 | Mengaktifkan kembali enrollment ARCHIVED tidak membuat baris enrollments kedua untuk kelas yang sama. |
+| AC-LRN-002.3 | FR-LRN-002 | Enrollment ARCHIVED tidak diaktifkan kembali; enrollment baru setelah Completed/Archived membuat row/attempt baru dan mempertahankan riwayat lama. |
 | AC-LRN-003.1 | FR-LRN-003 | Membuat roadmap dengan assessment milik pengguna lain atau path lain ditolak (T06). |
 | AC-LRN-003.2 | FR-LRN-003 | Jumlah roadmap_items sama dengan jumlah modul aktif kelas; tiap item punya satu module_progress. |
 | AC-LRN-003.3 | FR-LRN-003 | Roadmap ACTIVE kedua untuk enrollment yang sama ditolak oleh UNIQUE active_enrollment_key. |
 | AC-LRN-004.1 | FR-LRN-004 | Contoh ATR §4.3 (HTML & CSS mastered): urutan JavaScript, React, REST API & DB, Git & GitHub, Deployment. |
 | AC-LRN-004.2 | FR-LRN-004 | Contoh jaringan ATR §4.3 (Routing gap 2, Security gap 3, Switching gap 1, target 3, semua Inti tanpa prasyarat) menghasilkan Security, Routing, Switching. |
-| AC-LRN-004.3 | FR-LRN-004 | Dua item seri prioritas diurutkan menurut modules.position. |
-| AC-LRN-005.1 | FR-LRN-005 | Pada modul mastered, project_progress langsung AVAILABLE tanpa quiz lulus. |
-| AC-LRN-005.2 | FR-LRN-005 | Enrollment tidak menjadi COMPLETED sebelum project modul mastered berstatus APPROVED. |
-| AC-LRN-005.3 | FR-LRN-005 | Sumber bertentangan: REV §3.3 menyebut proyek modul mastered sebagai opsional; ATR menyebutnya wajib (OD-04). PRD mengikuti ATR sesuai klausul "dokumen ini yang berlaku untuk logika dan status", dan menandai konflik. |
+| AC-LRN-004.3 | FR-LRN-004 | Program baru memakai modules.position dan membuka Module N+1 hanya setelah Module N COMPLETED; roadmap legacy mempertahankan urutan yang ada. |
+| AC-LRN-005.1 | FR-LRN-005 | Skill mastery menggunakan bukti module COMPLETED lintas enrollment pada Career Path yang sama; sistem tidak mengubah is_mastered otomatis dan tidak menyimpulkan project/evaluation requirement. |
+| AC-LRN-005.2 | FR-LRN-005 | Perilaku mastery terhadap required lesson/evaluations dan kewajiban Final Project menunggu keputusan P10 dan P1; pengujian tidak mengasumsikan salah satu hasil. |
+| AC-LRN-005.3 | FR-LRN-005 | Skill gap tidak menimpa bukti progress atau status module; mastery tetap evidence-derived sesuai K-11. |
 | AC-LRN-006.1 | FR-LRN-006 | Setelah modul baru terbit, roadmap_items dan module_progress enrollment lama tidak berubah sampai peserta menjalankan "Perbarui roadmap". |
 | AC-LRN-006.2 | FR-LRN-006 | Setelah "Perbarui roadmap", baris baru muncul dan progress lama utuh. |
 | AC-LRN-007.1 | FR-LRN-007 | Modul dengan prasyarat belum COMPLETED tetap LOCKED dan permintaan membuka materinya ditolak. |
-| AC-LRN-007.2 | FR-LRN-007 | Menyelesaikan materi terakhir, quiz lulus, dan project APPROVED mengubah status ke COMPLETED dan mengisi completed_at. |
-| AC-LRN-008.1 | FR-LRN-008 | Materi ke-2 tidak dapat dibuka sebelum materi ke-1 ditandai selesai. |
+| AC-LRN-007.2 | FR-LRN-007 | Module menjadi COMPLETED hanya setelah seluruh required Lesson dan evaluasi wajib selesai; perubahan lesson/module progress bersifat atomik. Final Project APPROVED menjadi syarat Module 05 hanya jika keputusan P1 menetapkannya. |
+| AC-LRN-008.1 | FR-LRN-008 | Lesson berikutnya tetap terkunci sampai Lesson sebelumnya selesai sesuai urutan version; server memvalidasi status START/completion. |
 | AC-LRN-008.2 | FR-LRN-008 | Material_progress tidak dapat menautkan materi dari modul lain (FK komposit). |
+| AC-LRN-008.3 | FR-LRN-008 | Enrollment COMPLETED/ARCHIVED can read only the bound PUBLISHED/ARCHIVED content version and cannot mutate progress. |
+| AC-LRN-008.4 | FR-LRN-008 | Until approved completion criteria are configured, progress accepts START only; client-supplied completion is rejected. |
 | AC-LRN-009.1 | FR-LRN-009 | Membuka halaman quiz berulang menampilkan soal dan urutan yang sama. |
-| AC-LRN-009.2 | FR-LRN-009 | Attempt IN_PROGRESS kedua untuk module_progress yang sama ditolak oleh UNIQUE open_key. |
+| AC-LRN-009.2 | FR-LRN-009 | Start/resume bersamaan untuk enrollment/quiz yang sama tidak membuat lebih dari satu attempt IN_PROGRESS; request berikutnya melanjutkan attempt aktif dan urutan soal tersimpan. |
 | AC-LRN-009.3 | FR-LRN-009 | Quiz tanpa batas waktu memiliki deadline_at NULL. |
 | AC-LRN-009.4 | FR-LRN-009 | Nilai questions_per_attempt belum ditetapkan di sumber (OD-13). |
-| AC-LRN-010.1 | FR-LRN-010 | Empat permintaan mulai paralel: tepat 3 berhasil. |
-| AC-LRN-010.2 | FR-LRN-010 | Percobaan ke-4 pada hari yang sama ditolak, dan percobaan pertama pada hari kalender WIB berikutnya diterima (uji di sekitar 00:00 WIB). |
-| AC-LRN-011.1 | FR-LRN-011 | Skor 69,99 menjadi FAILED dan 70 menjadi PASSED pada quiz dengan pass_percent 70. |
+| AC-LRN-010.1 | FR-LRN-010 | Request start paralel untuk enrollment/quiz yang sama menghasilkan satu attempt aktif dan sisanya resume atau menerima konflik terkendali; tidak ada batas percobaan harian. |
+| AC-LRN-010.2 | FR-LRN-010 | Attempt tambahan pada hari yang sama maupun hari berikutnya diterima tanpa cooldown, sepanjang satu attempt aktif per enrollment/quiz tetap dijaga. |
+| AC-LRN-011.1 | FR-LRN-011 | Skor dibandingkan terhadap pass_percent snapshot pada attempt; fixture uji memakai nilai konfigurasi, bukan angka default yang belum disetujui SME. |
 | AC-LRN-011.2 | FR-LRN-011 | Submit setelah deadline_at dinilai dengan timed_out = 1. |
 | AC-LRN-011.3 | FR-LRN-011 | Gagal pada percobaan berikutnya tidak mengubah status lulus yang sudah ada pada modul. |
-| AC-LRN-012.1 | FR-LRN-012 | Hasil (skor, lulus atau tidak, benar atau salah per soal) tampil setelah attempt selesai. |
+| AC-LRN-012.1 | FR-LRN-012 | Kunci jawaban dan pembahasan baru tersedia setelah best score peserta memenuhi passing threshold; server menyaring sebelum response. |
 | AC-LRN-012.2 | FR-LRN-012 | Skema tidak memiliki kolom pembahasan pada quiz_questions atau quiz_question_options (GAP-05); bagian "pembahasan" belum dapat dipenuhi tanpa keputusan skema. |
-| AC-LRN-013.1 | FR-LRN-013 | Modul terakhir approved: enrollment menjadi COMPLETED dan completed_at terisi. |
-| AC-LRN-013.2 | FR-LRN-013 | Satu modul belum selesai: enrollment tetap ACTIVE. |
-| AC-LRN-013.3 | FR-LRN-013 | Modul yang dinonaktifkan sebelum selesai tidak menghalangi COMPLETED. |
+| AC-LRN-013.1 | FR-LRN-013 | Status enrollment COMPLETED dan certificate eligibility mengikuti keputusan Program completion P5; pengujian tidak menyamakan status tersebut. |
+| AC-LRN-013.2 | FR-LRN-013 | Satu required Module/Lesson/evaluation belum selesai berarti Program completion tidak terpenuhi; efeknya terhadap enrollment status tetap menunggu P5. |
+| AC-LRN-013.3 | FR-LRN-013 | Final Project APPROVED adalah syarat Program completion menurut K-40; hubungan dengan Module 05 completion tetap P1. |
 | AC-LRN-014.1 | FR-LRN-014 | Daftar modul urut menurut roadmap_items.position dan status tiap modul sama dengan module_progress.status. |
 | AC-LRN-015.1 | FR-LRN-015 | Progress keseluruhan yang tampil sama dengan jumlah module_progress COMPLETED dibanding jumlah modul aktif pada roadmap ACTIVE (definisi persentase ini turunan PRD). |
 | AC-LRN-016.1 | FR-LRN-016 | Mengisi survei sebelum enrollment COMPLETED ditolak; mengisi dua kali ditolak oleh UNIQUE enrollment_id; rating 0 dan 6 ditolak oleh CHECK. |
+| AC-LRN-017.1 | FR-LRN-017 | Pemilik hanya dapat menyimpan satu refleksi plain text per enrollment/Lesson; refleksi tidak memiliki skor atau edit history. |
+| AC-LRN-017.2 | FR-LRN-017 | Refleksi dapat diedit pada enrollment ACTIVE setelah Lesson START; pada COMPLETED/ARCHIVED read-only dan peserta lain tidak dapat membaca atau mengubahnya. |
+| AC-LRN-017.3 | FR-LRN-017 | Batas setelah trim berasal dari konfigurasi; nilai awal 20-2,000 karakter provisional dan tidak di-hardcode sebagai keputusan final. |
 
 ### 14.7 MEN
 
 | ID | Requirement | Kriteria |
 |---|---|---|
-| AC-MEN-001.1 | FR-MEN-001 | Mengirim project saat LOCKED ditolak. |
-| AC-MEN-001.2 | FR-MEN-001 | Quiz PASSED mengubah project_progress menjadi AVAILABLE dan mencatat status_history. |
-| AC-MEN-002.1 | FR-MEN-002 | Pengiriman pertama memiliki attempt_no 1 dan project_progress menjadi SUBMITTED. |
+| AC-MEN-001.1 | FR-MEN-001 | Gate A menguji akses/enrollment, required Lesson, dan evaluasi wajib; ketersediaan project LOCKED/AVAILABLE menunggu P4 dan tidak disimpulkan dari status review. |
+| AC-MEN-001.2 | FR-MEN-001 | Gate A confirms learning prerequisites only; it does not imply project status AVAILABLE or alter submission/review status (P4, K-35). |
+| AC-MEN-002.1 | FR-MEN-002 | Submission pertama memperoleh nomor 1 yang dihitung server dalam transaksi; minimal satu artifact valid wajib ada, dan program dapat mewajibkan file maupun URL. |
 | AC-MEN-002.2 | FR-MEN-002 | Pengiriman kedua saat yang pertama belum REVIEWED ditolak oleh UNIQUE open_progress_key. |
 | AC-MEN-002.3 | FR-MEN-002 | Rubrik yang diubah setelah pengiriman tidak mengubah submissions.rubric_id pengiriman itu. |
-| AC-MEN-003.1 | FR-MEN-003 | Pengiriman ke-5 ditolak pada project dengan max_attempts 4. |
-| AC-MEN-003.2 | FR-MEN-003 | Istilah "maksimal revisi 3" pada Sitemap dan "4 pengiriman" pada Aturan menunjuk batas yang sama dan tidak boleh ditulis sebagai dua batas berbeda di antarmuka. |
+| AC-MEN-003.1 | FR-MEN-003 | NULL cap berarti unlimited; submission kelima dan berikutnya diterima jika valid. Batas numerik bukan aturan bisnis aktif. |
+| AC-MEN-003.2 | FR-MEN-003 | No submission number is rejected based only on an attempt cap; `REVISION_LIMIT` and legacy max-revision settings do not create a business limit (K-20, P6). |
 | AC-MEN-004.1 | FR-MEN-004 | Submission baru menghasilkan tepat satu review_assignments ACTIVE untuk pemilik kelas. |
 | AC-MEN-004.2 | FR-MEN-004 | Assignment ke mentor PENDING, REJECTED, atau SUSPENDED ditolak (T02). |
-| AC-MEN-004.3 | FR-MEN-004 | Definisi hari kerja (Senin sampai Jumat WIB, tanpa kalender libur nasional) tidak tertulis di sumber (OD-10). |
+| AC-MEN-004.3 | FR-MEN-004 | Perhitungan SLA mengikuti K-25: Senin-Jumat WIB, tanpa kalender libur, mengecualikan tanggal submit, overdue 00:00 hari kerja N+1, berhenti pada IN_REVIEW; N=5 provisional. |
 | AC-MEN-005.1 | FR-MEN-005 | Membuka review mengubah status ke IN_REVIEW dan mentor lain tidak dapat mengambil submission yang sama. |
-| AC-MEN-006.1 | FR-MEN-006 | Rubrik default 30/40/15/15 dengan skor 80/70/60/90 menghasilkan total 74,5 dan verdict REVISION; skor 75 pada semua kriteria menghasilkan 75 dan APPROVED. |
+| AC-MEN-006.1 | FR-MEN-006 | Fixture rubric dengan bobot total 100 menghitung weighted sum ROUND_HALF_UP 2 desimal; APPROVED memerlukan >=75.00 dan seluruh mandatory minimum. Bobot spesifik Program belum diputuskan. |
 | AC-MEN-006.2 | FR-MEN-006 | Finalisasi dengan kriteria kurang dari jumlah kriteria rubrik, skor di luar 0 sampai 100, atau mengubah review FINAL: semuanya ditolak. |
 | AC-MEN-006.3 | FR-MEN-006 | Verdict tidak dapat diisi manual berbeda dari hasil perhitungan. |
 | AC-MEN-006.4 | FR-MEN-006 | Rumus total skor tertimbang (jumlah skor x bobot / 100) adalah turunan dari weight_percent dan skor 0-100; tidak tertulis eksplisit di sumber (OD-09). |
-| AC-MEN-007.1 | FR-MEN-007 | Tabel uji transisi: attempt 1 skor 74 menjadi REVISION_REQUESTED; attempt 4 skor 74 menjadi REVISION_LIMIT; attempt 1 skor 75 menjadi APPROVED. |
+| AC-MEN-007.1 | FR-MEN-007 | Review score 74 memenuhi status revisi dan score 75 dapat APPROVED jika seluruh mandatory minimum terpenuhi; tidak ada perubahan status otomatis ke REVISION_LIMIT karena attempt cap. |
 | AC-MEN-007.2 | FR-MEN-007 | Setelah setiap transisi, query konsistensi pasangan status tidak menemukan baris tidak sah (T11). |
 | AC-MEN-007.3 | FR-MEN-007 | Transisi di luar tabel ATR §2.1 ditolak oleh server. |
 | AC-MEN-008.1 | FR-MEN-008 | Setelah kirim ulang, submission lama tidak dapat diubah dan current_attempt_no bertambah tepat 1. |
-| AC-MEN-009.1 | FR-MEN-009 | Jatah +2 pada max_attempts 4 menjadi 6 dan pengiriman ke-5 diterima; alasan tercatat di status_history. |
+| AC-MEN-009.1 | FR-MEN-009 | REVISION_LIMIT tidak memberi jatah tambahan; aturan dan setting legacy menunggu keputusan P6. |
 | AC-MEN-009.2 | FR-MEN-009 | Peserta sendiri tidak dapat menaikkan max_attempts. |
-| AC-MEN-010.1 | FR-MEN-010 | Peserta dan mentor tidak dapat mengubah project APPROVED; admin dapat dengan alasan wajib. |
+| AC-MEN-010.1 | FR-MEN-010 | Submission baru pada project APPROVED ditolak; apakah Admin boleh membuka kembali status APPROVED menunggu P3. |
 | AC-MEN-010.2 | FR-MEN-010 | Pembukaan kembali tanpa alasan ditolak dan setiap pembukaan menghasilkan baris audit_logs. |
-| AC-MEN-011.1 | FR-MEN-011 | Koreksi pada submission lama atau oleh mentor ditolak. |
+| AC-MEN-011.1 | FR-MEN-011 | Reassignment tidak dapat mengubah review FINAL menjadi SUPERSEDED; kebijakan khusus Admin untuk koreksi FINAL tetap menunggu P3. |
 | AC-MEN-011.2 | FR-MEN-011 | Review lama tetap tersimpan dengan status SUPERSEDED dan superseded_by terisi (CHECK reviews). |
-| AC-MEN-012.1 | FR-MEN-012 | Memajukan jam uji: pengingat muncul pada hari kerja ke-2, eskalasi pada hari kerja ke-5, dan tidak terkirim ganda pada eksekusi penjadwal berikutnya. |
-| AC-MEN-012.2 | FR-MEN-012 | Skema review_assignments hanya punya due_at; tidak ada kolom penanda pengingat atau eskalasi terkirim (GAP-01). Requirement ini tidak dapat dijamin tepat-sekali sebelum GAP-01 diputuskan. |
+| AC-MEN-012.1 | FR-MEN-012 | Pada waktu baca, overdue dihitung dari submitted_at sesuai hari kerja K-25 dan N provisional; kalkulasi tidak memerlukan scheduler dan berhenti saat IN_REVIEW. |
+| AC-MEN-012.2 | FR-MEN-012 | Kebutuhan reminder/escalation, mekanisme pengiriman, dan idempotency menunggu P7; tidak dianggap sebagai prasyarat untuk menghitung overdue. |
 | AC-MEN-012.3 | FR-MEN-012 | Penjadwal di Vercel belum dipilih (OD-16). |
-| AC-MEN-013.1 | FR-MEN-013 | Setelah pengalihan: tepat satu assignment ACTIVE untuk submission itu dengan mentor baru; assignment lama REASSIGNED. |
+| AC-MEN-013.1 | FR-MEN-013 | Reassignment mempertahankan status submission/project (termasuk IN_REVIEW), membuat tepat satu assignment ACTIVE, dan tidak mengalihkan submission REVIEWED. |
 | AC-MEN-013.2 | FR-MEN-013 | Pengalihan ke mentor non-VERIFIED ditolak (T02). |
 | AC-MEN-014.1 | FR-MEN-014 | Antrian hanya memuat submission dari kelas milik mentor itu atau yang dialihkan kepadanya, masing-masing dengan sisa waktu SLA. |
 | AC-MEN-015.1 | FR-MEN-015 | Mentor hanya melihat peserta yang enrollment-nya ada di kelas miliknya. |
@@ -1840,6 +1901,25 @@ Kriteria direkonstruksi dari baseline v0.1.0 (tabel terstruktur, 241 baris). Tek
 | AC-MEN-017.1 | FR-MEN-017 | Peserta pada REVISION_REQUESTED tanpa pengiriman baru selama 14 hari menerima tepat satu pengingat. |
 | AC-MEN-017.2 | FR-MEN-017 | Tidak ada penanda terkirim di skema (GAP-06), sehingga "tepat satu" belum dapat dijamin. |
 
+#### Usulan acceptance criteria P9 — sementara, bukan ID AC resmi
+
+P9 belum memiliki FR resmi. ID P9-AC-01 sampai P9-AC-12 di bawah tetap prefix proposal/non-official untuk kebutuhan technical validation; keputusan simulasi P9-D01–D14 menjadi asumsi kebijakan proyek perlombaan, bukan persetujuan Owner eksternal atau acceptance criteria resmi. Proposal ini tidak mengubah jumlah/traceability FR dan AC dan bukan bukti implementasi tersedia. Pemetaan ke requirement resmi dan ID AC memerlukan proses pengesahan PRD yang berlaku tanpa menimpa ID yang sudah digunakan.
+
+| ID proposal | Kriteria usulan |
+|---|---|
+| P9-AC-01 | Setiap siklus TAT memakai submissions.submitted_at milik submission tersebut sebagai waktu awal. |
+| P9-AC-02 | Waktu keputusan FINAL pertama yang valid dapat diverifikasi dari sumber event/timestamp yang semantiknya disetujui; reviews.reviewed_at tidak diasumsikan sebagai timestamp tersebut tanpa verifikasi. |
+| P9-AC-03 | Submission tanpa keputusan FINAL valid tidak masuk populasi TAT selesai; statusnya ditampilkan melalui metrik backlog yang sesuai. |
+| P9-AC-04 | Submission baru setelah verdict FINAL REVISION dihitung sebagai siklus TAT baru dan tidak mengubah waktu awal siklus sebelumnya (K-23). |
+| P9-AC-05 | Reassignment tidak mengubah submitted_at dan tidak mereset TAT (K-24). |
+| P9-AC-06 | Mentor Queue Time, Mentor Review Execution Duration, dan TAT ditampilkan/dihitung sebagai metrik berbeda dengan interval yang didefinisikan terpisah. |
+| P9-AC-07 | Item tanpa assignment mentor efektif pada waktu snapshot masuk UNASSIGNED_QUEUE. |
+| P9-AC-08 | Item dengan mentor efektif yang menunggu tindakan mentor masuk WAITING_FOR_MENTOR; satu item tidak dapat dihitung ganda. |
+| P9-AC-09 | PENDING_PARTICIPANT_ACTION dilaporkan terpisah dan tidak disamakan dengan submission tanpa keputusan FINAL jika submission sebelumnya sudah REVIEWED dengan verdict FINAL REVISION (K-23). |
+| P9-AC-10 | Snapshot backlog bulanan menggunakan waktu snapshot yang disepakati dan dapat direproduksi; koreksi tidak menimpa snapshot diam-diam serta tercatat melalui mekanisme revisi yang disetujui. |
+| P9-AC-11 | Event/transisi berulang atau pemrosesan ulang tidak menggandakan observation TAT, interval assignment, atau item snapshot. |
+| P9-AC-12 | Dashboard/report menampilkan freshness data dan waktu pembaruan terakhir yang dapat diverifikasi. |
+
 ### 14.8 CLS
 
 | ID | Requirement | Kriteria |
@@ -1847,21 +1927,24 @@ Kriteria direkonstruksi dari baseline v0.1.0 (tabel terstruktur, 241 baris). Tek
 | AC-CLS-001.1 | FR-CLS-001 | Transisi di luar daftar ditolak; setiap transisi sah menambah baris status_history dengan pelaku dan status asal-tujuan. |
 | AC-CLS-001.2 | FR-CLS-001 | Kelas ARCHIVED tidak menerima pendaftar baru dan peserta yang berjalan boleh melanjutkan. |
 | AC-CLS-002.1 | FR-CLS-002 | Mentor PENDING, REJECTED, atau SUSPENDED ditolak membuat kelas (T02). |
-| AC-CLS-003.1 | FR-CLS-003 | Menerbitkan kelas kedua untuk path yang sama tanpa mengarsipkan yang lama gagal oleh UNIQUE published_path_key. |
+| AC-CLS-003.1 | FR-CLS-003 | Maksimal satu CurriculumVersion PUBLISHED per Program dan satu class PUBLISHED per version; penggantian mengarsipkan version lama lalu menerbitkan pengganti secara atomik. |
 | AC-CLS-003.2 | FR-CLS-003 | Pergantian kelas utama tidak mengubah class_id pada enrollments yang berjalan. |
-| AC-CLS-004.1 | FR-CLS-004 | Dua modul aktif dengan skill yang sama dalam satu kelas ditolak oleh UNIQUE active_skill_key. |
+| AC-CLS-004.1 | FR-CLS-004 | Skill yang sama boleh dipakai pada Module berbeda; CareerPath -> Program -> CurriculumVersion -> Module -> Lesson konsisten dan satu Final Project ditempatkan pada Module 05 setiap Program. |
 | AC-CLS-004.2 | FR-CLS-004 | Modul dengan skill di luar path kelas ditolak oleh FK komposit. |
 | AC-CLS-004.3 | FR-CLS-004 | Rubrik dengan total weight_percent bukan 100 tidak dapat dipakai untuk mengajukan moderasi (T18). |
-| AC-CLS-005.1 | FR-CLS-005 | Pengajuan dengan satu syarat kurang ditolak dan respons memuat daftar kekurangan. |
+| AC-CLS-005.1 | FR-CLS-005 | Pengajuan moderasi menolak syarat konten/moderasi yang kurang; reviewer mentor independen boleh dilewati jika tidak tersedia dan skip dicatat, Admin tetap approver final. |
 | AC-CLS-005.2 | FR-CLS-005 | Quiz dengan 9 soal aktif menggagalkan pengajuan dan 10 soal meloloskan syarat quiz. |
-| AC-CLS-006.1 | FR-CLS-006 | Penolakan tanpa notes ditolak oleh CHECK. |
+| AC-CLS-005.3 | FR-CLS-005 | Author, independent reviewer, and Admin approver are distinct; reviewer skip is recorded when no reviewer is available. |
+| AC-CLS-006.1 | FR-CLS-006 | Hanya Admin dapat memberi keputusan akhir; author, mentor reviewer, dan approver adalah aktor berbeda. |
 | AC-CLS-006.2 | FR-CLS-006 | Kegagalan di tengah transaksi menyisakan kedua tabel pada keadaan lama. |
 | AC-CLS-006.3 | FR-CLS-006 | Dua class_moderations PENDING untuk satu kelas ditolak oleh UNIQUE open_class_key. |
-| AC-CLS-007.1 | FR-CLS-007 | Perubahan substantif mengubah status kelas ke PENDING_MODERATION dan membuat baris class_moderations PENDING. |
+| AC-CLS-007.1 | FR-CLS-007 | Perubahan pada Published content membuat version baru; version Published yang sudah dipakai tidak dimutasi dan enrollment lama tetap pada version semula. |
 | AC-CLS-007.2 | FR-CLS-007 | Daftar perubahan yang termasuk substantif belum didefinisikan di sumber (OD-11); tidak dapat diuji sebelum itu. |
 | AC-CLS-008.1 | FR-CLS-008 | Mengubah teks soal yang pernah masuk attempt ditolak; menghapusnya gagal oleh FK RESTRICT. |
 | AC-CLS-008.2 | FR-CLS-008 | Mengubah rubrik membuat versi baru (rubrics.version) dan submission lama tetap merujuk versi lamanya. |
 | AC-CLS-009.1 | FR-CLS-009 | Dashboard mentor menampilkan jumlah submission ACTIVE miliknya dan sisa waktu sampai due_at. |
+| AC-CLS-010.1 | FR-CLS-010 | Publication menolak version bila required Lesson tidak memiliki completion criteria yang valid dan membiarkan status DRAFT; format criteria memerlukan keputusan desain. |
+| AC-CLS-010.2 | FR-CLS-010 | Version yang seluruh required Lesson-nya memiliki criteria valid melewati gate K-41; semua gate publication lain tetap berlaku. |
 
 ### 14.9 ACH
 
@@ -1887,7 +1970,7 @@ Kriteria direkonstruksi dari baseline v0.1.0 (tabel terstruktur, 241 baris). Tek
 |---|---|---|
 | AC-CERT-001.1 | FR-CERT-001 | Dua permintaan paralel menghasilkan tepat satu sertifikat ISSUED. |
 | AC-CERT-001.2 | FR-CERT-001 | Bentrok kode disimulasikan: ada percobaan ulang dan kode akhir unik. |
-| AC-CERT-001.3 | FR-CERT-001 | Penerbitan untuk enrollment yang belum COMPLETED ditolak oleh aplikasi (DB menerimanya, T09). |
+| AC-CERT-001.3 | FR-CERT-001 | Hubungan Program completion, status enrollment COMPLETED, dan eligibility certificate menunggu P5; tidak diasumsikan sebagai satu keadaan yang sama. |
 | AC-CERT-001.4 | FR-CERT-001 | Perubahan nama profil setelah terbit tidak mengubah holder_name. |
 | AC-CERT-001.5 | FR-CERT-001 | Himpunan 6 karakter acak (huruf dan angka) tidak dirinci di sumber (OD-18). |
 | AC-CERT-002.1 | FR-CERT-002 | PDF memuat kelima data di atas dan QR yang membuka /verify/[id] sertifikat itu. |
@@ -1905,7 +1988,7 @@ Kriteria direkonstruksi dari baseline v0.1.0 (tabel terstruktur, 241 baris). Tek
 | AC-CERT-006.1 | FR-CERT-006 | Cabut dengan alasan PLAGIARISM lalu mengisi pengganti ditolak oleh CHECK. |
 | AC-CERT-006.2 | FR-CERT-006 | Rantai A, B, C terbentuk benar; siklus dan percabangan ditolak database (replaced_by_version = version_no + 1 dan UNIQUE replaced_by_id). |
 | AC-CERT-006.3 | FR-CERT-006 | Email dan audit_logs tertulis pada pencabutan dan penerbitan ulang. |
-| AC-CERT-007.1 | FR-CERT-007 | Setelah pencabutan PLAGIARISM, project terkait berstatus REVISION_REQUESTED dan tidak ada sertifikat ISSUED baru untuk enrollment itu sampai syarat terpenuhi kembali. |
+| AC-CERT-007.1 | FR-CERT-007 | Plagiarisme/pencabutan tidak otomatis membuka kembali project atau mengizinkan submission; perilaku Admin reopen menunggu P3. |
 | AC-CERT-008.1 | FR-CERT-008 | Peserta hanya melihat sertifikat dari enrollment miliknya; admin melihat seluruh sertifikat beserta statusnya. |
 | AC-CERT-009.1 | FR-CERT-009 | Setelah hapus akun, /verify/[id] tidak menampilkan nama dan menampilkan keterangan data dihapus (perilaku ATR). |
 | AC-CERT-009.2 | FR-CERT-009 | Pilihan "nonaktifkan halaman verifikasi" dari REV §3.3 tidak punya kolom di skema (OD-15 mencatat konflik). |
@@ -1924,12 +2007,12 @@ Kriteria direkonstruksi dari baseline v0.1.0 (tabel terstruktur, 241 baris). Tek
 | AC-ADM-005.1 | FR-ADM-005 | Nama skill ganda ditolak oleh UNIQUE; deskripsi level tersimpan sebagai JSON di skills.level_descriptions. |
 | AC-ADM-006.1 | FR-ADM-006 | Menonaktifkan pernyataan sehingga jumlah aktif per dimensi bukan 6 ditolak. |
 | AC-ADM-006.2 | FR-ADM-006 | Mengubah teks soal yang pernah terpakai attempt ditolak (T17). |
-| AC-ADM-007.1 | FR-ADM-007 | Setelah migration 0007, system_settings berisi tepat 9 kunci di atas dengan nilai awal 70, 3, 75, 3, 2, 3, 5, 7, 10. |
+| AC-ADM-007.1 | FR-ADM-007 | Pengaturan aktif yang disetujui tercatat dengan nilai per keputusan; legacy quiz daily limit, cap/revision, dan SLA tidak menjadi aturan bisnis sampai P6. |
 | AC-ADM-007.2 | FR-ADM-007 | Perubahan nilai menghasilkan baris audit_logs dan mengisi updated_by. |
 | AC-ADM-007.3 | FR-ADM-007 | Pengaturan yang sudah disalin ke attempt, review, atau project_progress tidak berubah retroaktif (snapshot). |
 | AC-ADM-008.1 | FR-ADM-008 | Pengguna database aplikasi tidak memiliki hak UPDATE dan DELETE pada status_history dan audit_logs. |
 | AC-ADM-008.2 | FR-ADM-008 | Tindakan sistem tanpa pelaku admin (misal penjadwal) tidak dapat ditulis ke audit_logs karena actor_id NOT NULL (GAP-02). |
-| AC-ADM-009.1 | FR-ADM-009 | Daftar menampilkan submission dengan due_at terlewat dan menyediakan aksi alihkan. |
+| AC-ADM-009.1 | FR-ADM-009 | Daftar menghitung overdue dinamis dari submitted_at sesuai K-25 dan menyediakan aksi reassignment; due_at bukan sumber kebenaran SLA. |
 | AC-ADM-010.1 | FR-ADM-010 | Admin dapat mengubah password akunnya dan melihat data akunnya. |
 
 ### 14.12 NOTIF
@@ -1967,18 +2050,18 @@ Ketergantungan data: roadmap membutuhkan kelas PUBLISHED yang membutuhkan modul 
 | ID | Topik | Sumber A | Sumber B | Perlakuan PRD | Keputusan |
 |---|---|---|---|---|---|
 | C-01 | Dokumen Aturan tidak tersedia; salinan generator lama berbeda dari keputusan terkini | ATR (rules.js): PERFECT_QUIZ "percobaan pertama", kolom is_main dan extra_attempts_granted, status mentor ACTIVE. | ERD §2 perubahan 5 dan 9, SEED 0007, DDL 0005: PERFECT_QUIZ pada percobaan mana pun, published_path_key, max_attempts. | Nama kolom, nilai seed, dan struktur memakai DDL, seed, dan ERD. Logika yang tidak bertentangan diambil dari ATR dan ditandai "salinan lama". | OD-02 |
-| C-02 | Jumlah modul MVP | REV §8: "5 modul" untuk tiap path (15 modul, "Kebutuhan konten minimum: 15 modul"), padahal tabel yang sama mencantumkan 6 skill untuk Web Developer. | ATR §3: satu modul sama dengan satu skill, sehingga 6 + 5 + 5 = 16 modul, dan ATR menyatakan REV "sudah disesuaikan" (REV yang tersedia belum). | PRD mengikuti aturan 1 modul = 1 skill (ATR §3, DDL UNIQUE active_skill_key), sehingga 16 modul, dan menandai REV belum disinkronkan. | OD-01 |
+| C-02 | Target module count | REV: 15; ATR: 16; Phase 2: 48 | K-02: planning target 50, distributed 20/15/15 | Historical figures are retained as source history; K-02 is not actual inventory or a schema constraint. | K-02 |
 | C-03 | Penamaan status mentor | ATR §2.2: akun mentor PENDING, ACTIVE, REJECTED, dan ACTIVE dan SUSPENDED. | DDL 0001: users.status (UNVERIFIED, ACTIVE, SUSPENDED, DELETED) dan mentor_profiles.verification_status (PENDING, VERIFIED, REJECTED); REL T02 memakai kombinasi keduanya. | PRD memakai nama skema. "Mentor aktif" berarti users.status ACTIVE dan verification_status VERIFIED. Pengajuan ulang mentor REJECTED belum punya transisi tertulis di skema. | OD-03 |
 | C-04 | PERFECT_QUIZ | ATR §6.1: skor 100 persen pada percobaan pertama. | SEED 0007, REL §2, ERD §2 perubahan 5: SCORE_AT_LEAST 100 pada percobaan mana pun. | PRD memakai percobaan mana pun (keputusan tercatat). Dicatat sebagai konflik karena ATR yang tersedia belum diperbarui. | OD-02 |
-| C-05 | Project pada modul mastered | REV §3.3: modul "Sudah dikuasai" bersifat opsional, peserta "tetap dapat mengerjakan proyeknya". | ATR §4.2 langkah 4 dan §4.4: project tetap wajib untuk sertifikat. | PRD mengikuti ATR (ATR menyatakan berlaku untuk logika dan status) dan menandai konflik. | OD-04 |
+| C-05 | Project on mastered module | REV describes optional project; ATR describes project as required. | K-11 and K-15 govern mastery evidence and module completion. | Lesson/evaluation effect remains P10; Module 05 Final Project relation remains P1. | P1, P10 |
 | C-06 | Mekanisme verifikasi sertifikat saat akun dihapus | REV §3.3: halaman verifikasi sertifikat "dapat dinonaktifkan atas permintaan pengguna". | ATR §7 dan REL T24: record tetap ada dan halaman verifikasi menyamarkan nama pemilik. | PRD mengikuti penyamaran (satu-satunya yang punya dukungan skema dan tes T24). | OD-15 |
-| C-07 | Parameter ganda: pengaturan global dan kolom per baris | SEED: quiz.pass_percent = 70, review.approve_score = 75, review.max_revisions = 3. | DDL: quizzes.pass_percent default 70 (per quiz), reviews.approve_threshold default 75, project_progress.max_attempts default 4; SIT: mentor "atur nilai lulus" per quiz, admin atur nilai global. | PRD memperlakukan pengaturan sistem sebagai nilai awal/default dan kolom per baris sebagai salinan snapshot. Aturan siapa yang boleh menyimpang dari default belum tertulis. | OD-12 |
-| C-08 | Istilah batas revisi | SIT dan REV: "maksimal revisi 3". | ATR, DDL, REL: maksimal 4 pengiriman (1 awal + 3 revisi), max_attempts 4. | Bukan konflik nilai; satu batas. PRD memakai "4 pengiriman (3 revisi)" dan melarang dua angka berbeda di antarmuka. | - |
+| C-07 | Global setting vs row configuration | Legacy seed/DDL values and per-record snapshots | K-17 sets quiz values by configuration; K-37 fixes rubric calculation; legacy caps/settings remain P6. | Do not treat old seed values as active policy without P6. | P6 |
+| C-08 | Submission revision limits | Older sources state a revision limit. | K-20 sets unlimited submissions and no deadline. | Legacy cap and REVISION_LIMIT do not limit business attempts. | K-20, P6 |
 | C-09 | Nama tabel pada Sitemap lama | SIT (sitemap.js): user_module_progress, skill_assessments, skill_results, discovery_results. | DDL: module_progress, skill_assessment_attempts, skill_assessment_results, discovery_attempts dan discovery_recommendations. | Nama DDL berlaku. Sitemap docx final tidak tersedia untuk diperiksa. | OD-02 |
-| C-10 | Klaim verifikasi MySQL 8.4.3 | REL §1: baris "MySQL 8.4.3 diverifikasi di Laragon, bagian 7". | REL §7, ERD §1 dan §6, README: tes berjalan di MySQL 8.0.46 dan MariaDB 10.11; 8.4.3 "dijalankan di Laragon (npm test)" (belum ada hasil di sumber). | PRD menganggap 8.4.3 belum terverifikasi. | OD-21 |
+| C-10 | MySQL 8.4.3 verification claim | Stage 5 Audit verified schema on MySQL 8.4.3; it did not run the test suite. | Schema was reported contract-compliant; test-suite success is not evidenced. | Keep test evidence separate in OD-21. | Stage 5 Audit, OD-21 |
 | C-11 | Sisa istilah XAMPP | REL §7 dan §9 menyebut XAMPP. | ERD §2 perubahan 1: Laragon. | PRD memakai Laragon. Dampak: hanya redaksi dokumen Relasi. | - |
 | C-12 | Jumlah tabel Fase 2 | REL §1 dan §9: 8 tabel Fase 2 belum dirinci. | SIT: hanya 6 nama (portfolios, portfolio_items, bootcamps, bootcamp_enrollments, payments, mentor_questions). | PRD tidak menyebut daftar final tabel Fase 2. | OD-22 |
-| C-13 | Stack final masih tercantum sebagai pertanyaan terbuka | REV §12 butir 4: "Stack final yang dipakai?" | ERD §2 perubahan 2 dan TASK §2: Next.js, MySQL 8.4, Auth.js, Vercel. | PRD memakai stack TASK §2 dan ERD. Repository yang tersedia hanya membuktikan MySQL (mysql2); komponen Next.js tidak ada di workspace. | OD-19 |
+| C-13 | Final stack is listed as open in an older source | REV asks for final stack. | TASK/ERD record Next.js, MySQL 8.4, Auth.js, and Vercel; repository contains app/API code. | Code presence does not prove feature completion; do not claim Next.js is absent. | OD-19 |
 | C-14 | Parameter URL assessment | SIT: /app/career/assessment/[pathId]. | SIT: path lain memakai [slug]. | URL bersifat usulan (SIT). PRD tidak menetapkan rute final. | - |
 | C-15 | Kondisi PATH_DONE | ATR §6.1: event ENROLLMENT_COMPLETED, kondisi "semua modul COMPLETED dan sertifikat terbit". | SEED: trigger_event ENROLLMENT_COMPLETED, FIRST_TIME, tanpa syarat sertifikat; urutan ATR §6: enrollment COMPLETED lalu sertifikat terbit. | Badge dapat diberikan sebelum atau sesudah sertifikat terbit; belum jelas mana yang dimaksud. | OD-17 |
 
@@ -1988,27 +2071,27 @@ Kolom Blocker: **B** = menghalangi penyelesaian requirement terkait; **N** = tid
 
 | ID | Pertanyaan | Konflik | Dampak | Blocker | Catatan sumber |
 |---|---|---|---|---|---|
-| OD-01 | Jumlah modul MVP: 15 (REV §8) atau 16 (ATR §3)? | C-02 | Lingkup konten, T18, seed konten. | B | Usulan sumber: 16 (1 modul = 1 skill). |
+| OD-01 | Jumlah modul MVP | C-02 | FR-CLS-004 | N | Target 50 (20/15/15) diselesaikan untuk perencanaan oleh K-02; bukan jumlah aktual atau rollout. Scope rollout masih P8. |
 | OD-02 | Dokumen Aturan dan Sitemap final belum tersedia; salinan lama berbeda dari keputusan terkini. | C-01, C-04, C-09 | Seluruh aturan yang bersumber ATR dan SIT perlu dikonfirmasi terhadap docx final. | B | Lampirkan docx final agar PRD dapat disinkronkan. |
 | OD-03 | Pemetaan status mentor ACTIVE ke VERIFIED dan transisi pengajuan ulang mentor REJECTED. | C-03 | FR-AUTH-002, -009, -011, FR-ADM-003. | B | Usulan: ACTIVE = users.ACTIVE + VERIFIED; pengajuan ulang mengembalikan ke PENDING. |
-| OD-04 | Project modul mastered: wajib atau opsional? | C-05 | FR-LRN-005, syarat sertifikat, T08/T09. | B | ATR: wajib. |
+| OD-04 | Relasi mastery skill terhadap kewajiban lesson/evaluasi/Final Project | C-05 | FR-LRN-005, FR-LRN-007, FR-LRN-013 | B | K-11/K-15 berlaku; dampak mastery pada lesson/evaluasi menunggu P10 dan hubungan Final Project Module 05 menunggu P1. |
 | OD-05 | Jumlah soal per skill pada assessment (nilai yang berlaku). | - | FR-SA-004; questions_per_skill. | B | Keputusan pemilik di percakapan: 5 dari minimal 8; tidak tertulis di dokumen yang tersedia. |
 | OD-06 | Masa berlaku token verifikasi dan reset; pesan untuk email duplikat dan email tak dikenal. | - | FR-AUTH-001, -004, -005, -008. | B | Sumber hanya mewajibkan sekali pakai dan kedaluwarsa tanpa angka. |
 | OD-07 | Login Google dengan email yang belum terdaftar: tolak, atau arahkan ke registrasi untuk mencatat persetujuan? | - | FR-AUTH-007; persetujuan UU PDP. | B | Sumber tidak mengatur. |
 | OD-08 | Aturan seri pada peringkat rekomendasi ("urutan path yang berlaku"). | - | FR-CD-006. | N | Usulan: urutan career_paths.id naik; perlu konfirmasi. |
-| OD-09 | Rumus eksplisit: skor skill (benar per total x 100) dan total skor review (jumlah skor x bobot / 100). | - | FR-SA-006, FR-MEN-006. | B | Diturunkan dari skema dan angka sumber; belum tertulis. |
-| OD-10 | Definisi hari kerja (Senin sampai Jumat WIB; libur nasional dihitung atau tidak), hari pengingat SLA (ke-2) yang tidak punya kunci pengaturan, dan titik acuan jeda 7 hari assessment (mulai atau selesai). | - | FR-SA-008, FR-MEN-004, FR-MEN-012. | B | REV hanya menyebut "hari kerja". |
+| OD-09 | Rumus skor skill assessment (correct_count / total_count x 100) belum eksplisit dalam sumber; rumus review diselesaikan oleh K-37. | - | FR-SA-006, FR-MEN-006 | B | Rubric memakai weighted sum ROUND_HALF_UP 2 desimal sesuai K-37; formula skor skill masih turunan dari schema. |
+| OD-10 | Titik acuan cooldown 7 hari assessment masih belum ditetapkan; SLA mentor diselesaikan K-25/K-26. | - | FR-SA-008, FR-MEN-012 | B | SLA Senin-Jumat WIB, tanpa kalender libur, tanggal submit dikecualikan, overdue 00:00 hari kerja N+1; N=5 provisional. |
 | OD-11 | Definisi perubahan "rutin" dan "substantif" pada kelas PUBLISHED. | - | FR-CLS-007. | B | Keputusan domain D tanpa daftar. |
-| OD-12 | Prioritas pengaturan global terhadap nilai per quiz, per review, dan per project (quiz.pass_percent, review.approve_score, review.max_revisions). | C-07 | FR-LRN-010, -011, FR-MEN-003, -006, FR-ADM-007. | N | Usulan: pengaturan = default, kolom = snapshot. |
+| OD-12 | Precedence between global settings and per-quiz/per-project values, and use of legacy limit/revision keys. | C-07 | FR-LRN-009, -011, FR-MEN-003, -006, FR-ADM-007 | N | K-17 uses configured per-quiz values and attempt snapshots; P6 must decide legacy settings and precedence. Do not assume global defaults or active caps. |
 | OD-13 | Nilai questions_per_attempt quiz, dan apakah skill assessment punya batas waktu (kolom deadline_at ada tanpa aturan). | - | FR-LRN-009, FR-SA-004. | N | Quiz minimal 10 soal aktif; jumlah per attempt belum ditetapkan. |
 | OD-14 | Validasi matriks RIASEC tiga path oleh mentor atau praktisi. | - | FR-CD-013. | N | ATR §9 keputusan 5: nilai usulan awal. |
 | OD-15 | Tampilan alasan pencabutan di publik dan mekanisme verifikasi saat akun dihapus (nonaktif atau samar). | C-06 | FR-CERT-004, -009, FR-AUTH-013. | N | ATR: alasan tidak ditampilkan; penyamaran nama. |
-| OD-16 | Penyedia dan infrastruktur: MySQL terkelola 8.4.x, object storage, email transaksional, penjadwal (SLA), penyimpanan rate limit untuk serverless, error tracking, kredensial Google OAuth, prosedur pembuatan admin. | - | FR-AUTH-003, -007, FR-FILE-001, FR-MEN-012, -017, FR-NOTIF-002, NFR-DEP. | B | REV §9, ERD §2: dipilih pada tahap Foundation. Vercel tidak menyediakan MySQL. |
+| OD-16 | Penyedia/infrastruktur: MySQL terkelola 8.4.x, object storage, email transaksional, penyimpanan rate limit serverless, error tracking, kredensial Google OAuth, prosedur pembuatan admin; scheduler hanya bila P7 memilih reminder/escalation yang memerlukannya. | - | FR-AUTH-003, -007, FR-FILE-001, FR-MEN-012, -017, FR-NOTIF-002, NFR-DEP. | B | Deployment provider dipilih pada tahap Foundation; overdue dihitung dinamis tanpa scheduler. |
 | OD-17 | Kondisi PATH_DONE: saat enrollment COMPLETED atau setelah sertifikat terbit. | C-15 | FR-ACH-001. | N | - |
 | OD-18 | Himpunan 6 karakter kode sertifikat dan lokasi penyimpanan PDF (atau dibuat saat diminta). | - | FR-CERT-001, -002. | N | Contoh REV: BK-2026-7F3K9Q. |
 | OD-19 | Isi hukum kebijakan privasi dan syarat; versi dokumen aktif; pertanyaan REV §12 (anggota tim, capstone atau produk nyata dan deadline, pembuat konten, model gratis/berbayar, kompensasi mentor). | C-13 | FR-PUB-002; jadwal dan konten. | B | REV §12 masih terbuka. |
 | OD-20 | Mekanisme backfill badge dan prosedur pergantian kelas utama (antarmuka admin). | - | FR-ACH-004, FR-CLS-003. | N | ATR menyebut keduanya tanpa rincian layar. |
-| OD-21 | Bukti pelaksanaan seluruh tes pada MySQL 8.4.3 (Laragon). | C-10 | MA-03. | B | Hasil `npm test` dan `npm run db:verify` pada 8.4.3. |
+| OD-21 | Bukti test suite database pada MySQL 8.4.3 belum tersedia. | C-10 | MA-02, MA-03 | B | Stage 5 Audit memverifikasi schema saja; test suite tidak dijalankan. |
 | OD-22 | Daftar final tabel Fase 2 (8 menurut REL, 6 nama menurut SIT). | C-12 | Fase 2. | N | REL §9 usulan: dirinci setelah MVP. |
 | OD-23 | Kebijakan pelaku sistem pada audit_logs (actor_id NOT NULL) dan tindakan yang wajib dicatat (pencatatan login, penjadwal). | - | FR-ADM-008, FR-MEN-010, -012, FR-ACH-005; GAP-02. | B | REL §8 menyebut login dan penjadwal menulis audit_logs. |
 | OD-24 | Cakupan preferensi notifikasi email dan ekspor data akun (belum ada tabel). | - | FR-AUTH-012; GAP-03, GAP-04. | N | SIT menyebut keduanya di Pengaturan. |
@@ -2021,16 +2104,16 @@ Lihat tabel 12.5.
 
 | ID | Risiko | Tingkat |
 |---|---|---|
-| R-01 | Tidak ada kode aplikasi di workspace. Seluruh status "aplikasi" dalam PRD adalah "tidak ada bukti", bukan "selesai". | Tinggi |
-| R-02 | Skema belum terbukti pada MySQL 8.4.3 (tes hanya di 8.0.46 dan MariaDB menurut dokumen). MariaDB tidak dapat dijadikan bukti bagi MySQL. | Tinggi |
-| R-03 | 42 dari 84 FK dan beberapa aturan non-relasi hanya terjamin bila tes T01 sampai T31 ditulis dan lulus; DB saja tidak cukup. | Tinggi |
+| R-01 | Repository memiliki kode aplikasi dan API yang dapat diperiksa; keberadaan kode bukan bukti requirement selesai. Stage 5 Audit memverifikasi schema, bukan kelengkapan fitur. | Tinggi |
+| R-02 | Stage 5 Audit memverifikasi schema MySQL 8.4.3 sesuai kontrak; test suite tidak dijalankan, sehingga perilaku runtime belum terbukti. | Tinggi |
+| R-03 | Sebagian invariant aplikasi tidak dijaga oleh constraint database; test suite T01-T31 belum terbukti lulus. | Tinggi |
 | R-04 | Konten (soal, materi, quiz, rubrik, pernyataan, matriks) adalah risiko jadwal terbesar dan pembuatnya belum ditetapkan (REV §12). | Tinggi |
 | R-05 | Vercel tidak menyediakan MySQL; penyedia MySQL terkelola 8.4.x dan object storage harus dipilih. Batas isi permintaan Vercel Functions 4,5 MB memaksa unggah langsung. | Tinggi |
 | R-06 | Tanpa Row Level Security, setiap kebocoran pemeriksaan role di server langsung menjadi kebocoran data. | Tinggi |
 | R-07 | Rate limit di memori tidak memadai pada serverless; butuh penyimpanan bersama (OD-16). | Sedang |
 | R-08 | Matriks RIASEC adalah usulan tanpa validasi psikometrik; klaim produk harus dibatasi pada "panduan minat". | Sedang |
 | R-09 | Dokumen Aturan dan Sitemap final tidak ikut dalam audit; PRD mungkin menyimpang dari versi terkini (OD-02). | Sedang |
-| R-10 | Penjadwal untuk SLA belum dipilih dan skema belum mendukung "tepat sekali" (GAP-01). | Sedang |
+| R-10 | Reminder/escalation SLA belum diputuskan (P7); overdue dapat dihitung dinamis tanpa scheduler. | Sedang |
 
 ### 16.5 Asumsi
 
@@ -2038,15 +2121,14 @@ Lihat tabel 12.5.
 |---|---|
 | A-01 | Stack: Next.js (App Router, Route Handlers, Node.js), React, JavaScript, Tailwind CSS, MySQL 8.4.x, Auth.js, Git/GitHub, Vercel. Sumber: TASK §2, ERD §2 perubahan 2, REV §9. |
 | A-02 | Lingkungan lokal: Laragon dengan MySQL 8.4.3 (koreksi pemilik, ERD §2 perubahan 1). |
-| A-03 | MVP: 3 career path (Web Developer (Frontend), UI/UX Designer, Data Analyst) dan 51 tabel domain A sampai F. Portfolio, bootcamp, analytics adalah Fase 2. |
-| A-04 | Zona waktu: waktu disimpan UTC; batas "per hari" memakai hari kalender WIB (ATR §1). |
+| A-03 | Target desain: 3 Career Path, 10 Program, 50 Module, 250 Lesson, 10 Final Project (K-02); bukan inventaris aktual. Scope rollout MVP masih terbuka pada P8. Portfolio, bootcamp, analytics adalah Fase 2. |
+| A-04 | Timestamp baru disimpan UTC; perhitungan hari kerja SLA memakai Asia/Jakarta/WIB. Hari kalender WIB tetap dipakai hanya untuk aturan yang memang menetapkannya (K-26). |
 | A-05 | Semua FK memakai RESTRICT; tidak ada CASCADE (REL §7 catatan mesin). |
 | A-06 | Nilai angka bertanda "usulan" pada REV dan ATR diperlakukan sebagai nilai awal yang dapat dikalibrasi, kecuali yang sudah masuk seed atau DDL. |
 
 ### 16.6 Butir yang belum punya bukti dokumen eksplisit
 
 Butir berikut ditetapkan PRD sebagai turunan atau berasal dari percakapan, bukan dari dokumen sumber yang tersedia. Semuanya perlu konfirmasi:
-
 | Butir | Asal | Terkait |
 |---|---|---|
 | 5 soal per skill dari bank minimal 8 | Keputusan pemilik dalam percakapan sebelumnya; tidak ada di dokumen | FR-SA-004, OD-05 |
@@ -2057,6 +2139,24 @@ Butir berikut ditetapkan PRD sebagai turunan atau berasal dari percakapan, bukan
 | Definisi persentase progress dashboard | Turunan PRD | FR-LRN-015 |
 | Hari kerja Senin sampai Jumat WIB tanpa libur nasional | Dari percakapan; sumber hanya menyebut "hari kerja" | OD-10 |
 | Aturan seri rekomendasi berdasarkan id path | Usulan; sumber menyebut "urutan path yang berlaku" | OD-08 |
+
+### 16.7 Keputusan owner yang masih terbuka dan nilai provisional
+
+| ID | Keputusan yang diperlukan | Status dan batas |
+|---|---|---|
+| P1 | Apakah Final Project APPROVED wajib untuk Module 05 COMPLETED atau hanya Program completion? | Terbuka; requirement tidak mengasumsikan salah satu. |
+| P2 | Apakah Module 01-04 memiliki project tambahan? | Terbuka; baseline hanya menetapkan satu Final Project per Program pada Module 05. |
+| P3 | Apakah Admin dapat membuka kembali project APPROVED atau mengganti hasil FINAL dalam kondisi khusus? | Terbuka; hak reassignment tidak memberi hak ini. |
+| P4 | Aturan akses/lifecycle peserta untuk status project LOCKED dan AVAILABLE. | Terbuka; Gate A pembelajaran dipisahkan dari submission/review lifecycle. |
+| P5 | Hubungan Program completion, enrollment COMPLETED, dan kelayakan/penerbitan sertifikat. | Terbuka; status tersebut tidak dianggap setara. |
+| P6 | Penggunaan dan prioritas system_settings legacy untuk limit, SLA, revisi, dan cap. | Terbuka; unlimited submission tidak memakai limit legacy. |
+| P7 | Cakupan reminder/escalation review dan cara mengirimnya. | Terbuka; overdue tetap dihitung dinamis tanpa scheduler. |
+| P8 | Apakah MVP rollout mencakup 10 Program atau hanya pilot Program 01. | Terbuka; target katalog K-02 tidak menetapkan rollout. |
+| P9 | Technical validation dan implementasi kebijakan KPI-05 Submission Turnaround Time (TAT) dan metrik pendukung sesuai P9-D01–D14. | Kebijakan simulasi untuk proyek perlombaan telah ditetapkan sebagai asumsi yang dapat ditinjau kembali; tidak ada persetujuan Owner eksternal. P9 tetap OPEN untuk validasi teknis dan implementasi. Target KPI belum ditetapkan; baseline awal 3 bulan atau 30 completed submissions (mana yang lebih lambat), dapat diperpanjang hingga 6 bulan, adalah asumsi perencanaan. Target lama <=3 hari kerja tidak aktif. TAT berbeda dari SLA K-25/K-26; koreksi FINAL tetap mengikuti P3 dan reminder/escalation P7 tetap OPEN. P9-AC di §14.7 tetap non-official dan data gaps harus divalidasi. |
+| P10 | Dampak mastery Module pada required Lesson, evaluasi, dan Final Project. | Terbuka; tidak mengubah syarat tanpa keputusan. |
+| Catatan Stage 15.4 #15 | Apakah prasyarat assessment berlaku hanya re-enrollment atau juga first enrollment. | Masih terbuka; pertahankan FR-SA-007 dan jangan memperluas K-06. |
+
+Nilai berikut tetap provisional sampai sumber atau persetujuan tersedia: SLA awal N=5 hari kerja; refleksi awal 20-2,000 karakter; jumlah soal dan passing score quiz module; bobot/minimum rubric per Program; rincian artifact per Program; nama dan materi Program 02-10; format completion criteria publikasi K-41; serta representasi BIGINT pada JSON/API. Nilai passing Final Project 75/100 dan total bobot rubric 100% adalah keputusan final K-36/K-37, bukan provisional.
 
 ## 17. Traceability matrix
 
@@ -2106,34 +2206,35 @@ Kolom **Status PRD** dipertahankan sebagaimana tercantum pada PRD sebelum audit.
 | FR-SA-008 | SA | Ulang assessment dengan jeda | MVP | REV §3.3; ATR §4.4; SEED assessment.retake_cooldown_days | skill_assessment_attempts, roadmaps, module_progress, system_settings | — | OD-10 | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-SA-009 | SA | Skill gap dan prioritas | MVP | REV §7.2; ATR §4.2 langkah 1-3, §4.3; DDL 0004 roadmap_items | roadmap_items, skill_assessment_results, path_skills, module_progress | — | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-SA-010 | SA | Halaman skill gap | MVP | SIT Skill Gap (/app/career/gap) | skill_assessment_results, path_skills, skill_prerequisites, roadmaps | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-LRN-001 | LRN | Enrollment ke career path | MVP | REV §5.1 Learning; ATR §2.2 Enrollment, §3; REL T05, T29 | enrollments, classes, users | T05, T29 | — | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-LRN-002 | LRN | Ganti career path | MVP | REV §3.3 Ganti career path; ATR §2.2 Enrollment, §4.4; REL T29 | enrollments, module_progress, status_history | T29 | — | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-LRN-001 | LRN | Enrollment ke Program | MVP | K-05, K-07, K-08, K-32 | enrollments, classes, Program/version target | T05, T29 | - | 3 | Skema ada sebagian; aplikasi belum dibuktikan; lihat section 1.4 |
+| FR-LRN-002 | LRN | Re-enrollment dan perpindahan Program | MVP | K-06, K-09, K-10, K-33 | enrollments, module_progress, status_history | T29 | - | 3 | Skema ada sebagian; aplikasi belum dibuktikan; lihat section 1.4 |
 | FR-LRN-003 | LRN | Pembuatan roadmap | MVP | ATR §2.2 Roadmap, §4.2; REL T06, T07; DDL 0004 | roadmaps, roadmap_items, module_progress, skill_assessment_attempts | T06, T07 | — | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-LRN-004 | LRN | Urutan roadmap | MVP | ATR §4.2 langkah 5, §4.3; REV §7.2 Roadmap | roadmap_items, modules, skill_prerequisites | — | — | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-LRN-005 | LRN | Modul mastered | MVP | ATR §4.2 langkah 4, §4.4; REV §3.3 Skill gap kecil atau nol | roadmap_items, module_progress, project_progress | — | OD-04 | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-LRN-005 | LRN | Bukti Module mastered | MVP | K-11, K-15; P1, P10 | roadmap_items, module_progress | - | P1, P10 | 3 | Schema Lesson/Program belum lengkap; aplikasi belum dibuktikan |
 | FR-LRN-006 | LRN | Pembaruan roadmap saat ada modul baru | MVP | REL §2 Modul baru pada kelas yang sudah diikuti; REL T07 | roadmap_items, module_progress | T07 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-LRN-007 | LRN | Status modul | MVP | ATR §2.2 Module progress; REV §7.3 | module_progress, material_progress, quiz_attempts, project_progress | — | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-LRN-008 | LRN | Materi berurutan | MVP | REV §7.3; SIT Materi; DDL 0005 material_progress | materials, material_progress, files | — | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-LRN-007 | LRN | Penyelesaian Module | MVP | K-12, K-15; P1 | module_progress, lesson progress target, evaluations | - | P1 | 2 | Transaksi completion adalah requirement; implementasi belum dibuktikan |
+| FR-LRN-008 | LRN | Lesson berurutan dan akses historis | MVP | K-04, K-10, K-12, K-14, K-30 | target Lesson/version progress | - | - | 4 | Entitas Lesson/progress belum ada di schema aktual |
 | FR-LRN-009 | LRN | Memulai quiz dengan snapshot soal | MVP | REV §7.3; ATR §2.2 Quiz attempt; REL T15, T16; DDL 0005 quiz_attempts | quiz_attempts, quiz_attempt_answers, quiz_questions, quizzes | T15, T16 | OD-13 | 4 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-LRN-010 | LRN | Batas percobaan quiz per hari | MVP | REV §7.3; ATR §1, §2.2; REL T15; SEED quiz.max_attempts_per_day | quiz_attempts, module_progress, system_settings | T15 | OD-12 | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-LRN-010 | LRN | Percobaan quiz tanpa batas dan resume | MVP | K-17 | quiz_attempts | T15 | OD-13 | 2 | Unlimited retake dan satu active attempt; runtime belum dibuktikan |
 | FR-LRN-011 | LRN | Penilaian quiz | MVP | REV §7.3; ATR §2.2 Quiz attempt; REL T15, T28 | quiz_attempts, quiz_attempt_answers | T15, T28 | OD-12 | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-LRN-012 | LRN | Hasil dan pembahasan quiz | MVP | SIT Quiz ("hasil dan pembahasan") | quiz_attempt_answers, quiz_questions, quiz_question_options | — | — | 2 | Skema belum cukup (GAP-05); aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-LRN-013 | LRN | Penyelesaian enrollment | MVP | ATR §2.2 Enrollment; REL T08, §9 keputusan 2 | enrollments, module_progress, modules, status_history | T08 | — | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-LRN-012 | LRN | Hasil dan pembahasan quiz | MVP | K-31 | quiz_attempt_answers, quiz_questions | - | - | 2 | Disclosure gated by best score; runtime belum dibuktikan |
+| FR-LRN-013 | LRN | Status enrollment dan Program completion | MVP | K-40; P5 | enrollments, modules, project_progress | T08 | P5 | 3 | Relasi completion/certificate masih menunggu keputusan P5 |
 | FR-LRN-014 | LRN | Daftar modul dan halaman modul | MVP | SIT Belajar: Daftar Modul, Modul | roadmap_items, modules, module_progress, materials, quizzes, projects | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-LRN-015 | LRN | Dashboard peserta | MVP | SIT Dashboard (/app) | enrollments, roadmaps, module_progress, submissions, notifications, career_paths | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-LRN-016 | LRN | Survei kepuasan | MVP | REV §10 Kepuasan pengguna; REL §2, T30; DDL 0006 satisfaction_surveys | satisfaction_surveys, enrollments, certificates | T30 | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-MEN-001 | MEN | Project terbuka setelah quiz lulus | MVP | REV §7.3; ATR §2.1 tabel transisi LOCKED ke AVAILABLE; SIT Project | project_progress, quiz_attempts, status_history | T11 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-LRN-017 | LRN | Refleksi Lesson | MVP | K-13 | enrollment; Lesson reflection target (not in current schema) | - | - | 3 | New requirement; schema/API needed |
+| FR-MEN-001 | MEN | Gate A pembelajaran dan lifecycle submission | MVP | REV §7.3; ATR §2.1 tabel transisi LOCKED ke AVAILABLE; SIT Project | project_progress, quiz_attempts, status_history | T11 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-MEN-002 | MEN | Pengiriman project | MVP | REV §9 Upload proyek; ATR §2.1; REL T04, T11; DDL 0005 submissions | submissions, project_progress, rubrics, files | T04, T11 | — | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-MEN-003 | MEN | Batas pengiriman project | MVP | REV §7.4; ATR §2.1, §9 keputusan 1; REL T14; DDL 0005; SEED review.max_revisions | project_progress, system_settings | T14 | OD-12 | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-MEN-004 | MEN | Penugasan review dan SLA | MVP | REV §4.1 Penugasan review, SLA; ATR §2.1; REL T02, T26; DDL 0005 review_assignments | review_assignments, submissions, classes, mentor_profiles | T02, T26 | OD-10 | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-MEN-003 | MEN | Batas bisnis submission project | MVP | K-20, K-42 | project_progress, submissions | T14 | P6 | 2 | Unlimited cap; schema target perlu review/approval |
+| FR-MEN-004 | MEN | Penugasan review dan SLA | MVP | REV §4.1 Penugasan review, SLA; ATR §2.1; REL T02, T26; DDL 0005 review_assignments | review_assignments, submissions, classes, mentor_profiles | T02, T26 | - | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-MEN-005 | MEN | Mulai review | MVP | ATR §2.1 SUBMITTED ke IN_REVIEW | submissions, project_progress, review_assignments | T11 | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-MEN-006 | MEN | Penilaian rubrik dan finalisasi review | MVP | REV §7.4; ATR §2.1; REL T12; DDL 0005 reviews, review_scores; SEED review.approve_score | reviews, review_scores, rubric_criteria, rubrics | T12 | OD-09,OD-12 | 4 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-MEN-006 | MEN | Penilaian rubric dan finalisasi review | MVP | K-36, K-37 | reviews, review_scores, rubric_criteria | T12 | P6 | 4 | Formula final; nilai rubric tiap Program belum ditetapkan |
 | FR-MEN-007 | MEN | Transisi status project setelah review | MVP | ATR §2.1; REL T11, T14; DDL 0005 | project_progress, submissions, review_assignments, reviews, status_history | T11, T14 | — | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-MEN-008 | MEN | Kirim ulang setelah revisi | MVP | ATR §2.1 REVISION_REQUESTED ke SUBMITTED | submissions, project_progress | T11 | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-MEN-009 | MEN | Jatah tambahan di REVISION_LIMIT | MVP | ATR §2.1, §9 keputusan 2; REL T14; SEED review.extra_attempts_default | project_progress, status_history, system_settings | T14 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-MEN-010 | MEN | APPROVED terkunci dan dibuka kembali oleh admin | MVP | ATR §2.1 APPROVED ke REVISION_REQUESTED; REL T14 | project_progress, audit_logs, status_history | T14, T25 | OD-23 | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-MEN-011 | MEN | Koreksi review FINAL | MVP | REL T13; DDL 0005 reviews | reviews, certificates, audit_logs | T13 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-MEN-012 | MEN | Penanda terlambat, pengingat, dan eskalasi SLA | MVP | REV §3.3, §4.1, §7.4; ATR §2.1; REL T26; SEED review.sla_working_days, review.escalate_working_days | review_assignments, submissions, notifications, audit_logs | T26 | OD-10,OD-16,OD-23 | 3 | Skema belum cukup (GAP-01); aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-MEN-012 | MEN | Overdue SLA dinamis; reminder/escalation | MVP | K-25, K-26; P7 | submissions, review_assignments | T26 | P7 | 3 | Overdue tanpa scheduler; reminder/escalation menunggu P7 |
 | FR-MEN-013 | MEN | Pengalihan submission ke mentor lain | MVP | REV §3.3 Mentor tidak merespons; ATR §2.1; SIT Pantau Review | review_assignments, submissions, audit_logs | T02, T11 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-MEN-014 | MEN | Antrian review mentor | MVP | SIT Review Submission (/mentor/reviews); Dashboard mentor | review_assignments, submissions, reviews, review_scores, rubric_criteria, files | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-MEN-015 | MEN | Peserta dan progress (tampilan mentor) | MVP | REV §3.2 Flow Mentor langkah 7; SIT Peserta & Progress | enrollments, module_progress, quiz_attempts, project_progress, profiles | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
@@ -2141,13 +2242,14 @@ Kolom **Status PRD** dipertahankan sebagaimana tercantum pada PRD sebelum audit.
 | FR-MEN-017 | MEN | Pengingat peserta tidak aktif setelah revisi | MVP | ATR §2.1 jawaban "sampai kapan peserta bisa kirim lagi" | project_progress, notifications | — | OD-16 | 2 | Skema belum cukup (GAP-06); aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-CLS-001 | CLS | Siklus status kelas | MVP | ATR §2.2 Class; REL T05, T21; DDL 0003 classes | classes, status_history | T05, T21 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-CLS-002 | CLS | Mentor membuat kelas | MVP | REV §3.2 Flow Mentor langkah 3; SIT Kelas; REL T02 | classes, mentor_profiles | T02 | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-CLS-003 | CLS | Satu kelas PUBLISHED per career path | MVP | ATR §3 R3.1, R3.2; REL T22; DDL 0003 classes | classes, enrollments | T22 | OD-20 | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-CLS-004 | CLS | Penyusunan modul, materi, quiz, project, dan rubrik | MVP | ATR §3; REV §7.4; SIT halaman Mentor Modul/Materi/Quiz/Project/Rubrik; REL T18 | modules, materials, quizzes, quiz_questions, quiz_question_options, projects, rubrics, rubric_criteria | T18 | OD-01 | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-CLS-005 | CLS | Syarat mengajukan moderasi | MVP | ATR §3 R3.3; REL T18 | classes, modules, materials, quizzes, quiz_questions, quiz_question_options, rubrics, rubric_criteria, skill_prerequisites | T18 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-CLS-003 | CLS | Publikasi version dan class per Program | MVP | K-32, K-34, K-39 | Program, CurriculumVersion, classes target | T22 | OD-20 | 2 | Constraint/transaksi publication target belum ada |
+| FR-CLS-004 | CLS | Struktur kurikulum Program dan konten | MVP | K-02, K-03, K-18, K-39, K-40; P2, P8 | Program, versions, modules, lessons, projects target | T18 | P2, P8 | 3 | Program01 memiliki judul/urutan lesson; konten lain belum lengkap |
+| FR-CLS-005 | CLS | Syarat mengajukan moderasi | MVP | K-27, K-28, K-29 | classes, modules, content, moderation | T18 | - | 3 | Lifecycle moderation roles perlu desain |
 | FR-CLS-006 | CLS | Moderasi kelas oleh admin | MVP | REV §3.2 Flow Mentor langkah 4; SIT Moderasi Kelas; REL T21; DDL 0003 class_moderations | class_moderations, classes, status_history | T21 | — | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-CLS-007 | CLS | Edit kelas setelah PUBLISHED | MVP | REL T21 (keputusan domain D) | classes, class_moderations | T21 | OD-11 | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-CLS-008 | CLS | Konten yang sudah terpakai tidak diubah atau dihapus | MVP | ATR §3 R3.4; REL T17 | quiz_questions, quiz_question_options, skill_questions, skill_question_options, discovery_questions, rubrics, rubric_criteria, modules | T17 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-CLS-009 | CLS | Dashboard mentor | MVP | SIT Dashboard (/mentor) | review_assignments, submissions, classes, enrollments, system_settings | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-CLS-010 | CLS | Completion criteria publication gate | MVP | K-41 | CurriculumVersion, Module, Lesson target | - | - | 2 | New requirement; no current schema/API |
 | FR-ACH-001 | ACH | Delapan badge MVP | MVP | SEED 0007; ATR §6.1; REL §2 PERFECT_QUIZ | achievements | — | OD-17 | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-ACH-002 | ACH | Pemberian badge berbasis event | MVP | ATR §6, §6.2; REL T03, T23; DDL 0006 | user_achievements, achievements, notifications | T03, T23 | — | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-ACH-003 | ACH | PERFECT_QUIZ pada percobaan mana pun | MVP | SEED 0007; REL §2, T23; ERD §2 perubahan 5; ATR §6.1 (versi lama, bertentangan) | user_achievements, achievements, quiz_attempts | T23 | OD-02 | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
@@ -2155,7 +2257,7 @@ Kolom **Status PRD** dipertahankan sebagaimana tercantum pada PRD sebelum audit.
 | FR-ACH-005 | ACH | Pencabutan dan pemulihan badge oleh admin | MVP | ATR §6.2; REL §2, §9 keputusan 3, T23 | user_achievements, audit_logs | T23 | OD-23 | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-ACH-006 | ACH | Badge nonaktif | MVP | ATR §6.2 | achievements, user_achievements | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-ACH-007 | ACH | Halaman achievement dan master badge | MVP | SIT Achievement (/app/achievements, /admin/master/achievements) | achievements, user_achievements | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-CERT-001 | CERT | Penerbitan sertifikat otomatis | MVP | REV §7.5; ATR §7; REL T09; DDL 0006 certificates | certificates, enrollments, profiles, classes, mentor_profiles | T09 | OD-18 | 5 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-CERT-001 | CERT | Penerbitan sertifikat otomatis | MVP | K-40; P5 | certificates, enrollments, Program completion | T09 | P5, OD-18 | 5 | Eligibility relation masih terbuka P5 |
 | FR-CERT-002 | CERT | PDF sertifikat | MVP | REV §7.5, §9 Sertifikat | certificates, files | — | OD-18 | 3 | Skema belum cukup (GAP-07); aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-CERT-003 | CERT | Tombol Tambahkan ke LinkedIn | MVP | REV §7.5 LinkedIn, §5; ATR §7 Akses pemilik | certificates | — | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-CERT-004 | CERT | Verifikasi sertifikat publik | MVP | REV §3.2 Flow Verifikasi; ATR §7, §9 keputusan 8; REL T24 | certificates, enrollments, classes, profiles | T24 | OD-15 | 4 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
@@ -2170,7 +2272,7 @@ Kolom **Status PRD** dipertahankan sebagaimana tercantum pada PRD sebelum audit.
 | FR-ADM-004 | ADM | Data master career path dan profil RIASEC | MVP | SIT Career Path admin; REV §5.1; DDL 0002 | career_paths, path_riasec_profiles | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-ADM-005 | ADM | Data master skill dan pemetaan | MVP | SIT Skill, Skill Mapping; DDL 0002 skills | skills, path_skills, skill_prerequisites | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-ADM-006 | ADM | Data master pernyataan discovery dan bank soal | MVP | SIT Career Discovery Questions, Skill Assessment Question Bank; REL T17, T19 | discovery_questions, skill_questions, skill_question_options | T17, T19 | — | 2 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
-| FR-ADM-007 | ADM | Pengaturan sistem | MVP | SIT Pengaturan Sistem; SEED 0007; REL T25 | system_settings, audit_logs | T25 | OD-12 | 3 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
+| FR-ADM-007 | ADM | Pengaturan sistem | MVP | SIT Pengaturan Sistem; SEED 0007; REL T25; K-17, K-20, K-25 | system_settings, audit_logs | T25 | P6 | 3 | Setting legacy untuk limit/revisi tidak dianggap sebagai policy aktif; perlu keputusan P6 |
 | FR-ADM-008 | ADM | Audit log | MVP | SIT Audit Log; REL T03, T25; DDL 0001 audit_logs | audit_logs, status_history | T03, T25 | OD-23 | 2 | Skema belum cukup (GAP-02); aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-ADM-009 | ADM | Pantau review | MVP | SIT Pantau Review (/admin/reviews) | review_assignments, submissions, reviews, audit_logs | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
 | FR-ADM-010 | ADM | Profil dan akun admin | MVP | SIT Profil (/admin/profile), Pengaturan Akun (/admin/account) | users, profiles | — | — | 1 | Skema ada; aplikasi: belum diaudit per requirement; lihat §1.4 |
@@ -2185,17 +2287,17 @@ Kolom **Status PRD** dipertahankan sebagaimana tercantum pada PRD sebelum audit.
 |---|---|
 | MA-01 | Semua FR berfase MVP lulus acceptance criteria-nya pada staging. FR bertanda GAP atau OD terkait tidak boleh ditandai selesai sebelum keputusan terkait dibuat dan, bila perlu, migration baru lolos review. |
 | MA-02 | Setiap kode T01 sampai T31 punya minimal satu berkas tes integrasi yang lulus (NFR-TST-001). |
-| MA-03 | npm run db:verify menyatakan skema sesuai kontrak (51 tabel, 84 FK, 62 UNIQUE, 12 CHECK) dan seluruh tes database lulus pada MySQL 8.4.x (OD-21). Hasil pada MySQL 8.0 atau MariaDB tidak dihitung. |
-| MA-04 | Konten lengkap untuk tiga career path: modul sesuai OD-01, tiap modul punya 3 sampai 4 materi (REV §8), quiz dengan minimal 10 soal aktif, project dengan rubrik total 100; bank soal minimal 8 soal per skill; 36 pernyataan (6 per dimensi); matriks RIASEC per path. |
+| MA-03 | `npm run db:verify` menyatakan schema sesuai kontrak. Stage 5 Audit menginventarisasi 53 tabel domain, 90 foreign key, 64 UNIQUE, dan 12 CHECK pada MySQL 8.4.3. Audit tersebut hanya memverifikasi schema; test suite database tidak dijalankan dan tetap harus dibuktikan terpisah (OD-21). Hasil pada MySQL 8.0 atau MariaDB tidak dihitung. |
+| MA-04 | Konten rencana sesuai target K-02 (3 Career Path, 10 Program, 50 Module, 250 Lesson, 10 Final Project), tiap module punya 3 sampai 4 materi (REV section 8), quiz minimal 10 soal aktif, rubric Project total 100; bank soal minimal 8 soal per skill; 36 pernyataan dan matriks RIASEC per path. Target bukan bukti konten aktual; rollout menunggu P8. |
 | MA-05 | Satu alur end-to-end lulus di staging: peserta baru sampai sertifikat Valid yang dapat diverifikasi tanpa login, termasuk satu putaran revisi. |
 | MA-06 | Matriks uji RBAC lulus: setiap rute tiga area menolak role yang tidak berhak (FR-AUTH-009). |
 | MA-07 | Disclaimer bukan diagnosis psikologis, bukan sertifikasi profesi, dan persetujuan privasi tampil pada halaman yang ditentukan (FR-CD-010, FR-CERT-002, FR-PUB-002). |
-| MA-08 | Deployment: staging dan production terpisah, HTTPS, CI/CD, backup, monitoring, MySQL 8.4.x terkelola, object storage, email, dan penjadwal berfungsi (NFR-DEP-001, OD-16). |
-| MA-09 | Seluruh keputusan terbuka bertanda blocker (B) pada bagian 16 sudah diputuskan pemilik dan PRD direvisi. |
+| MA-08 | Deployment: staging dan production terpisah, HTTPS, CI/CD, backup, monitoring, MySQL 8.4.x terkelola, object storage, dan email berfungsi (NFR-DEP-001, OD-16). Reminder/escalation SLA sesuai keputusan P7; kalkulasi overdue dinamis tidak mensyaratkan scheduler. |
+| MA-09 | Seluruh keputusan blocker terbuka (OD dan P1-P10) pada bagian 16 sudah diputuskan pemilik dan PRD direvisi. |
 | MA-10 | UAT dengan 5 sampai 10 pengguna dan mentor selesai dan temuan kritis ditutup (REV §9 Testing). |
 | MA-11 | Data sumber semua KPI tersedia untuk dihitung, termasuk keputusan untuk GAP-10. |
 
-Penerimaan MVP oleh pemilik proyek belum dapat dinyatakan: lihat MA-09 untuk keputusan penghalang (OD-01, OD-02, OD-03, OD-04, OD-05, OD-06, OD-07, OD-09, OD-10, OD-11, OD-16, OD-19, OD-21, OD-23).
+Penerimaan MVP oleh pemilik proyek belum dapat dinyatakan: keputusan blocker yang masih terbuka ada pada OD-02, OD-03, OD-05, OD-06, OD-07, OD-10 (assessment cooldown), OD-11, OD-16, OD-19, OD-21, OD-23, dan P1-P10.
 
 ---
 
@@ -2206,13 +2308,17 @@ Penerimaan MVP oleh pemilik proyek belum dapat dinyatakan: lihat MA-09 untuk kep
 1.  Dokumen konsep/Revisi, aturan bisnis/lifecycle final, sitemap final,
     ERD, Relasi dan Integritas, migration SQL, schema contract, seed,
     dan hasil tes harus direkonsiliasi.
+
 2.  PRD menetapkan kebutuhan produk; `design.md` menetapkan rancangan
     teknis/UI; `plan.md` menetapkan urutan implementasi. PRD tidak
     menggantikan keduanya.
+
 3.  Ketika sumber bertentangan, catat sebagai `C-nn` dan `OD-nn`; jangan
     diam-diam memilih salah satu.
+
 4.  File atau tabel yang ada bukan bukti fitur selesai. Acceptance
     criteria membutuhkan bukti tes.
+
 5.  Scope MVP dan Fase 2 dipertahankan; Fase 2 tidak masuk implementasi
     MVP tanpa persetujuan eksplisit.
 
@@ -2221,9 +2327,11 @@ Penerimaan MVP oleh pemilik proyek belum dapat dinyatakan: lihat MA-09 untuk kep
 -   Migration yang sudah diterapkan bersifat immutable.
 -   Perubahan schema melalui migration baru, dengan checksum, schema
     contract, dan tes yang diperbarui.
+
 -   Seed harus idempotent atau memiliki aturan re-run terdokumentasi.
 -   Jangan reset database atau menghapus data untuk menyelesaikan
     ketidaksesuaian.
+
 -   Target MySQL 8.4.x tetap berlaku; hasil MySQL 8.0 atau MariaDB bukan
     pengganti bukti pada versi target.
 
@@ -2235,6 +2343,8 @@ Penerimaan MVP oleh pemilik proyek belum dapat dinyatakan: lihat MA-09 untuk kep
 | 0.2.0-draft | 18 Oktober 2026 | Status aplikasi, seed Career Discovery, API yang tercatat, fondasi autentikasi, dan batas bukti pengujian disinkronkan. Tidak ada penambahan scope produk. |
 | 0.2.1-draft | 18 Oktober 2026 | Koreksi editorial berdasarkan `traceability-audit.md`: inventaris sumber diperjelas, legenda ID dirapikan, referensi kolom sertifikat dikoreksi, dan §17 dibentuk ulang sebagai tabel Markdown. Status per requirement tetap seperti baseline PRD; status usulan audit tetap terpisah. Tidak ada OD, konflik, atau gap yang ditutup. |
 | 0.2.2-draft | 18 Oktober 2026 | Struktur dirapikan: butir daftar bernomor yang berubah menjadi heading dikembalikan, §14 direkonstruksi sebagai tabel dari baseline v0.1.0 dan dicocokkan dengan teks 0.2.1, kolom Sumber di §17 dipulihkan dari baseline (sebelumnya "Lihat FR terkait"), legenda §1.1 dijadikan daftar, baris S1 pada §1.2 dikoreksi. Teks requirement, ID, scope, OD, GAP, dan status per requirement tidak berubah. |
+| 15.4 | 22 November 2026 | Reconciliation of the PRD against Decision Log K-01-K-42; annotations and open questions recorded without changing substantive requirements. See STAGE_15_4_PRD_RECONCILIATION_REPORT.md. |
+| 15.5 | 22 November 2026 | Controlled PRD integration with Decision Log K-01-K-42, Stage 5 Audit, and P1-P10 register. Status 0.2.2-draft retained; no application implementation claimed. See STAGE_15_5_PRD_INTEGRATION_REPORT.md. |
 
 ### 19.4 Keputusan yang belum final
 

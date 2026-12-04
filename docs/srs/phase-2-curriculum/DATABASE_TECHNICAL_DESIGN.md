@@ -1,5 +1,7 @@
 # Rancangan Teknis Database Kurikulum
 
+**Status terhadap keputusan terbaru:** Ini adalah proposal desain historis Phase 2.3, bukan rancangan schema aktif untuk implementasi. Asumsi 16 modul per Career Path, 48 mapping, 12 Milestone, dan constraint/seed yang diturunkan dari angka tersebut tidak berlaku sebagai target terbaru. Gunakan `DECISION_LOG.md` K-01–K-42 dan `DATABASE_DESIGN_PROPOSAL.md` sebagai acuan database aktif, serta `API_DESIGN_PROPOSAL.md` sebagai acuan API aktif. K-41/K-42 belum diimplementasikan; seluruh saran historis di dokumen ini tetap memerlukan review dan approval sebelum implementasi.
+
 **Jenis:** desain usulan read-only Phase 2.3. Tidak ada migration atau write database dijalankan. Migrations 0001–0008 tetap immutable.
 
 ## 1. Verifikasi aktual

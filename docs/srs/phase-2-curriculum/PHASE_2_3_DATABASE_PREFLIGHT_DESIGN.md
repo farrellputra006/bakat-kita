@@ -1,6 +1,6 @@
 ﻿# Phase 2.3 Database Preflight Design
 
-**Status:** read-only schema impact and query design. SQL examples contain SELECT-only statements and are not executed in this review. No migration, seed or database write occurred. Migrations 0001-0008 remain immutable.
+> **Status:** historical Phase 2.3 read-only schema impact and query design. SQL examples contain SELECT-only statements and were not executed in that review. No migration, seed or database write occurred. Migrations 0001-0008 remain immutable. The 16-module baseline and proposed constraints here are not active; use `DECISION_LOG.md` K-01–K-42 and `DATABASE_DESIGN_PROPOSAL.md` for current decisions. K-41/K-42 are target design decisions and do not describe the current schema.
 
 ## 1. Sources inspected and current constraints
 

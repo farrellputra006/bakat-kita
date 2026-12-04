@@ -1,5 +1,7 @@
 # Ringkasan Phase 2 — Curriculum Mapping
 
+> **Status: HISTORICAL / SUPERSEDED.** Ringkasan ini merekam rancangan 48 modul Phase 2, bukan kurikulum atau keputusan aktif. Target 16 modul/path telah digantikan oleh `DECISION_LOG.md` K-02; gunakan Decision Log dan proposal database/API aktif untuk keputusan terbaru. Isi mapping dipertahankan sebagai rekam editorial.
+
 ## Baseline produk
 
 - Career Discovery **opsional**; peserta dapat memilih Career Path mandiri dan tidak memerlukan hasil Discovery untuk enrollment.

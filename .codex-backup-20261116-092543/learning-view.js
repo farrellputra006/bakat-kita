@@ -1,0 +1,25 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowRight, LoaderCircle, RotateCcw } from "lucide-react";
+
+export default function LearningView() {
+  const [state, setState] = useState({ loading: true, data: null, error: "" });
+  async function fetchRoadmap() {
+    try {
+      const response = await fetch("/api/roadmap", { credentials: "same-origin", cache: "no-store" });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.success) throw new Error(payload?.message || "Data Learning belum dapat dimuat.");
+      return { loading: false, data: payload.data, error: "" };
+    } catch (error) { return { loading: false, data: null, error: error.message }; }
+  }
+  function load() { setState({ loading: true, data: null, error: "" }); fetchRoadmap().then(setState); }
+  useEffect(() => { let active = true; fetchRoadmap().then((value) => { if (active) setState(value); }); return () => { active = false; }; }, []);
+  return <main className="bk-page"><div className="bk-container max-w-4xl py-8 sm:py-12"><header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--bk-border)] pb-5"><Link href="/" className="inline-flex items-center gap-3 text-ink"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-lg font-bold text-white">B</span><span className="text-lg font-bold">BakatKita</span></Link><nav className="flex flex-wrap gap-4 text-sm font-semibold"><Link href="/dashboard" className="text-brand hover:underline">Dashboard</Link><Link href="/roadmap" className="text-brand hover:underline">Roadmap</Link><Link href="/skill-assessment" className="text-brand hover:underline">Skill Assessment</Link></nav></header>
+    <header className="mt-8"><p className="bk-eyebrow">Learning</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-ink">Perjalanan belajar</h1><p className="mt-3 max-w-2xl leading-7 text-body">Materi ditampilkan berdasarkan enrollment dan roadmap server untuk akun yang sedang login.</p></header>
+    {state.loading && <section className="bk-surface mt-8 flex items-center gap-3 p-6" role="status"><LoaderCircle className="h-5 w-5 animate-spin text-brand" aria-hidden="true" />Memuat enrollment dan modul…</section>}
+    {!state.loading && state.error && <section role="status" className="bk-surface mt-8 p-6 sm:p-8"><h2 className="text-xl font-bold text-ink">Learning belum tersedia</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-body">{state.error}</p><p className="mt-2 text-sm leading-6 text-muted">Database development saat ini perlu memiliki kelas published, modul aktif, dan enrollment sebelum materi dapat dibuka.</p><div className="mt-5 flex flex-wrap gap-3"><Link href="/skill-assessment" className="bk-button-primary">Buka Skill Assessment <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link><button type="button" onClick={load} className="bk-button-secondary"><RotateCcw className="h-4 w-4" aria-hidden="true" />Coba lagi</button></div></section>}
+    {!state.loading && state.data && <><section className="bk-surface mt-8 p-6 sm:p-8"><p className="bk-eyebrow">Career Path aktif</p><h2 className="mt-2 text-2xl font-bold text-ink">{state.data.careerPath.name}</h2><p className="mt-2 text-sm text-body">Materi dan progres dibaca dari roadmap aktif.</p><div className="mt-6 rounded-2xl border border-[var(--bk-border)] bg-[var(--background)] p-4 sm:p-6"><h3 className="text-lg font-bold text-ink">Video pengantar</h3><video className="mt-4 w-full rounded-xl bg-black" controls preload="metadata" playsInline src="/api/videos/video1">Browser Anda tidak mendukung pemutaran video.</video></div><div className="mt-7 space-y-5">{state.data.modules.map((module) => <article key={module.id} className="rounded-2xl border border-[var(--bk-border)] p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-brand">Modul {module.position} · {module.skill.name}</p><h3 className="mt-1 text-lg font-bold text-ink">{module.title}</h3>{module.summary && <p className="mt-2 text-sm leading-6 text-body">{module.summary}</p>}</div><span className="rounded-full bg-[var(--bk-soft)] px-3 py-1 text-xs font-semibold text-brand">{module.progress.status === "COMPLETED" ? "Selesai" : module.progress.status === "IN_PROGRESS" ? "Berlangsung" : module.progress.status === "AVAILABLE" ? "Tersedia" : "Terkunci"}</span></div>{module.materials.length ? <div className="mt-4 space-y-3">{module.materials.map((material) => <div key={material.id} className="rounded-xl bg-[var(--background)] p-4"><h4 className="font-semibold text-ink">{material.title}</h4>{material.content && <p className="mt-2 whitespace-pre-line text-sm leading-6 text-body">{material.content}</p>}{material.url && <a href={material.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold text-brand hover:underline">Buka materi</a>}</div>)}</div> : <p className="mt-4 text-sm text-muted">Materi untuk modul ini belum tersedia.</p>}</article>)}</div></section></>}
+  </div></main>;
+}

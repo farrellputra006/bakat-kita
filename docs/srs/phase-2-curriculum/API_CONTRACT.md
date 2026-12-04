@@ -1,5 +1,7 @@
 # Kontrak API Kurikulum — Usulan
 
+**Status terhadap keputusan terbaru:** Dokumen ini adalah proposal historis Phase 2.3, bukan kontrak API aktif. Asumsi 16 modul per Career Path (48 modul total), 16 roadmap items tetap per enrollment, dan `moduleCount` tetap berasal dari baseline lama dan telah digantikan K-02. Gunakan `DECISION_LOG.md` K-01–K-42 dan `API_DESIGN_PROPOSAL.md` sebagai acuan API aktif serta `DATABASE_DESIGN_PROPOSAL.md` sebagai acuan database aktif. K-41 menetapkan publication validation dan K-42 menetapkan representasi attempt untuk desain target; isi historis di bawah ini bukan bukti implementasi.
+
 **Status:** kontrak usulan Phase 2.3; route yang disebut sebagai proposed belum tentu tersedia dan tidak dianggap telah diimplementasikan. Perubahan aktual wajib disetujui dan diuji. Semua endpoint peserta memerlukan session valid melalui requireUser() dan cakupan data berdasarkan owner.
 
 ## 1. Konvensi

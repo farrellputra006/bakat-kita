@@ -1,5 +1,7 @@
 # Phase 2 Open Decision Register
 
+> **Status: HISTORICAL / SUPERSEDED.** Register ini merekam isu terbuka pada baseline Phase 2 lama. Target 16 Modules per Career Path / 48 Modules telah digantikan oleh `DECISION_LOG.md` K-02 (50 Modules); keputusan aktif dan sumber kebenaran saat ini ada di `DECISION_LOG.md` K-01–K-42. K-41/K-42 menyelesaikan sebagian isu desain yang dicatat kemudian; isi register di bawah dipertahankan sebagai rekam historis dan bukan daftar keputusan aktif.
+
 Baseline yang **sudah ditetapkan dalam prompt Phase 2**: Career Discovery opsional; peserta memilih path mandiri; skill assessment wajib sebelum enrollment; 8 soal penuh untuk setiap skill; target 16 modul untuk setiap path (48 total). Keputusan itu diperlakukan sebagai baseline Phase 2, bukan diubah oleh draft PRD.
 
 | ID | Keputusan terbuka | Bukti/fakta | Rekomendasi untuk ditinjau (bukan keputusan) |

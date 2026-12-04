@@ -1,5 +1,7 @@
 ﻿# Usulan Kurikulum â€” UI/UX Designer
 
+> **Status: HISTORICAL / EDITORIAL PROPOSAL.** Outline 16 modul ini bukan baseline aktif, konten siap terbit, atau keputusan final. Target lama 48 modul telah digantikan oleh `DECISION_LOG.md` K-02; pilot aktif terbatas pada Program 01 sesuai K-03. Isi outline dipertahankan sebagai rekam historis.
+
 **Baseline pasti:** Career Path ID 2, target 16 modul. Konten berikut usulan untuk review, bukan requirement/kelas yang sudah tersedia. Durasi, urutan, quiz, project, dan completion rule belum disahkan.
 
 Skill aktual: **S7 Riset pengguna**, **S8 Wireframing**, **S9 Prototyping Figma**, **S10 Visual design & design system**, **S11 Usability testing**. Module codes hanya kode editorial.

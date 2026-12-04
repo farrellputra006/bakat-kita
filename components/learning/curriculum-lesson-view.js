@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, CheckCircle2, Circle, ClipboardList, Info, LoaderCircle, LockKeyhole, RotateCcw } from "lucide-react";
-import { getMockPurchases } from "@/lib/elearning/mock-purchase-service";
 import { catalogSlugForCurriculumSlug } from "@/lib/elearning/curriculum-contract";
 import { markLessonVideoCompleted, readCompletedLessonIds } from "@/lib/elearning/local-video-progress";
 
@@ -47,15 +46,20 @@ export default function CurriculumLessonView({ userId, programSlug, stageId, les
         return;
       }
       const catalogProgramSlug = catalogSlugForCurriculumSlug(programSlug);
-      const ownedPurchase = getMockPurchases(userId).find((purchase) => purchase.userId === userId
-        && purchase.programSlug === catalogProgramSlug && purchase.program?.slug === catalogProgramSlug
-        && purchase.paymentStatus === "SUCCESS" && purchase.accessStatus === "ACTIVE"
-        && purchase.transaction?.userId === userId && purchase.transaction?.status === "SUCCESS");
-      if (!ownedPurchase) {
-        setState({ status: "denied", context: null, message: "Program ini belum ditemukan pada Program Saya sebagai successful purchase akun ini." });
-        return;
-      }
       try {
+        const ordersRes = await fetch("/api/orders", { credentials: "same-origin", cache: "no-store" });
+        const ordersPayload = await ordersRes.json().catch(() => null);
+        const purchases = ordersRes.ok && ordersPayload?.success && Array.isArray(ordersPayload.purchases)
+          ? ordersPayload.purchases
+          : [];
+        const ownedPurchase = purchases.find((purchase) => purchase.userId === userId
+          && purchase.programSlug === catalogProgramSlug && purchase.program?.slug === catalogProgramSlug
+          && purchase.paymentStatus === "SUCCESS" && purchase.accessStatus === "ACTIVE"
+          && purchase.transaction?.userId === userId && purchase.transaction?.status === "SUCCESS");
+        if (!ownedPurchase) {
+          if (active) setState({ status: "denied", context: null, message: "Program ini belum ditemukan pada Program Saya sebagai successful purchase akun ini." });
+          return;
+        }
         const query = new URLSearchParams({ programSlug, stageId, lessonId, lessonOrder: String(lessonOrder) });
         const response = await fetch(`/api/curriculum/lesson?${query}`, { credentials: "same-origin", cache: "no-store" });
         const payload = await response.json().catch(() => null);

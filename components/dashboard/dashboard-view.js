@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CalendarDays, CircleCheck, CirclePlay, Layers3 } from "lucide-react";
-import { getMockPurchaseSummary } from "@/lib/elearning/mock-purchase-service";
 
 function subscribeToClock() {
   return () => {};
@@ -58,12 +57,27 @@ export default function DashboardView({ participantName, userId }) {
   const greeting = useSyncExternalStore(subscribeToClock, getGreeting, getServerGreeting);
 
   useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      const summary = getMockPurchaseSummary(userId);
-      setPurchases(summary.purchases);
-      setUnmappedPurchaseCount(summary.unmappedPurchaseCount);
-    }, 0);
-    return () => window.clearTimeout(timeoutId);
+    let active = true;
+    async function loadPurchases() {
+      try {
+        const res = await fetch("/api/orders", { credentials: "same-origin", cache: "no-store" });
+        const data = await res.json().catch(() => null);
+        if (active && res.ok && data?.success) {
+          setPurchases(Array.isArray(data.purchases) ? data.purchases : []);
+          setUnmappedPurchaseCount(0);
+        } else if (active) {
+          setPurchases([]);
+          setUnmappedPurchaseCount(0);
+        }
+      } catch {
+        if (active) {
+          setPurchases([]);
+          setUnmappedPurchaseCount(0);
+        }
+      }
+    }
+    loadPurchases();
+    return () => { active = false; };
   }, [userId]);
 
   const activities = useMemo(() => (purchases || []).map((purchase) => ({

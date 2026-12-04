@@ -7,7 +7,6 @@ import {
   BookOpen, ChartNoAxesColumnIncreasing, CheckCircle2, Circle, CircleCheck, CircleHelp, Clock3,
   Layers3, LockKeyhole, Play, RotateCcw, Sparkles,
 } from "lucide-react";
-import { getMockPurchaseSummary } from "@/lib/elearning/mock-purchase-service";
 import { selectOwnedCurriculumPrograms } from "@/lib/elearning/curriculum-contract";
 import { readCompletedLessonIds } from "@/lib/elearning/local-video-progress";
 
@@ -59,8 +58,12 @@ export default function RoadmapView({ userId, requestedProgramSlug = "", request
     async function loadOwnedPrograms() {
       setOwnership({ loading: true, programs: [], purchaseCount: 0, unmappedPurchaseCount: 0, error: "" });
       try {
-        const purchaseSummary = getMockPurchaseSummary(userId);
-        const purchases = purchaseSummary.purchases;
+        const ordersRes = await fetch("/api/orders", { credentials: "same-origin", cache: "no-store" });
+        const ordersData = await ordersRes.json().catch(() => null);
+        const purchases = ordersRes.ok && ordersData?.success && Array.isArray(ordersData.purchases)
+          ? ordersData.purchases
+          : [];
+        const purchaseSummary = { purchases, unmappedPurchaseCount: 0 };
         if (!purchases.length) {
           if (active) setOwnership({ loading: false, programs: [], purchaseCount: 0, unmappedPurchaseCount: purchaseSummary.unmappedPurchaseCount, error: "" });
           return;
